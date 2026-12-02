@@ -6,8 +6,6 @@
      the system font stands in if it can't load. */
   --font-family: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-size-small: 0.875rem;
-  --font-size-body: 1rem;
-  --font-size-lead: 1.125rem;
   --font-size-heading: 1.75rem;
   --line-height: 1.5;
 
@@ -58,10 +56,6 @@
   --color-error-line: #dfb09f;
   --color-error-text: #6e2a1c;
 
-  /* Ochre warning: not used since the conflict became an error. Kept because the Callout has a warning kind. */
-  --color-warning: #8a5a12;
-  --color-warning-bg: #fbf3e0;
-
   /* The solid line marking the team's 160 hours on the Proposed bar. Shown only when the plan goes over. */
   --color-limit-line: var(--color-text);
 
@@ -75,7 +69,6 @@
   /* Projected (added) hours: the task's colour mixed about 40% with white, plus the dashed outline. */
   --projected-mix: 40%;
   --color-dash: #4a4638;
-  --border-projected: 2px dashed var(--color-dash);
 
   --font-size-section: 17px;
 

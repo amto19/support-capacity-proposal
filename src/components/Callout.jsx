@@ -1,4 +1,4 @@
-// A box with an icon and words, for the draft banner, conflicts, validation messages and save errors.
+// A box with an icon and words, for the over-160 message, field errors and a failed save.
 // Each kind has its own icon shape and its own wording, so meaning never depends on colour alone.
 
 const ICONS = {
@@ -8,14 +8,6 @@ const ICONS = {
       <circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" strokeWidth="2" />
       <rect x="9" y="8.5" width="2" height="6" fill="currentColor" />
       <rect x="9" y="5" width="2" height="2" fill="currentColor" />
-    </>
-  ),
-  // Triangle with "!"
-  warning: (
-    <>
-      <path d="M10 2 L19 18 H1 Z" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
-      <rect x="9" y="7.5" width="2" height="5.5" fill="currentColor" />
-      <rect x="9" y="14.5" width="2" height="2" fill="currentColor" />
     </>
   ),
   // Circle with a cross

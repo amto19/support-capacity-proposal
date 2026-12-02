@@ -459,11 +459,6 @@ fieldset {
   resize: none;
 }
 
-.page-section {
-  margin-top: var(--space-6);
-  max-width: var(--reading-width);
-}
-
 /* Bars */
 .bars {
   display: flex;
@@ -839,12 +834,6 @@ fieldset {
   color: var(--callout-text);
 }
 
-.callout--warning {
-  --callout-strong: var(--color-warning);
-  --callout-bg: var(--color-warning-bg);
-  --callout-line: var(--color-warning);
-}
-
 /* Errors: soft blush, a 1px border and dark rust text, always with the error icon. */
 .callout--error {
   --callout-strong: var(--color-error-text);
@@ -906,12 +895,6 @@ fieldset {
   display: block;
   margin-bottom: 8px;
   font-weight: 600;
-}
-
-.field-hint {
-  margin: 0;
-  font-size: var(--font-size-small);
-  color: var(--color-text-muted);
 }
 
 .text-box {

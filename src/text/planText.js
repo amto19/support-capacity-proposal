@@ -10,7 +10,7 @@ export const NOT_YET_ASSIGNED = 'Not yet assigned';
 // After a failed save, on both screens.
 export const SAVE_FAILED_MESSAGE = "Your proposal couldn't be stored on this device. Your entries are still here.";
 
-// Visual refresh (plan screen). The summary screen moves to these in the next step.
+// Shared by the plan and summary screens.
 // "Saved" is the refresh spec's own wording for the message after "Save".
 export const STATUS_CHIP = 'For discussion';
 export const PLAN_SAVED_MESSAGE = 'Saved on this device.';
