@@ -1210,14 +1210,16 @@ html {
   text-decoration: underline;
 }
 
-/* Loading placeholder: plain blocks roughly where the content appears, with a gentle pulse. */
+/* Loading placeholder: plain blocks roughly where the content appears, in the track colour so they
+   stand out from the page, with a slow pulse to the slightly darker line colour. With reduced motion
+   the global rule turns the pulse off, leaving the static track colour. */
 .loading-message {
   margin: 0;
   color: var(--color-text-muted);
 }
 
 .placeholder {
-  background: var(--color-fill);
+  background: var(--color-track);
   border-radius: var(--radius-card);
   animation: placeholder-pulse 1.6s ease-in-out infinite;
 }
@@ -1250,10 +1252,10 @@ html {
 @keyframes placeholder-pulse {
   0%,
   100% {
-    opacity: 1;
+    background-color: var(--color-track);
   }
   50% {
-    opacity: 0.55;
+    background-color: var(--color-border-faint);
   }
 }
 
