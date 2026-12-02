@@ -65,11 +65,11 @@ export default function SummaryScreen({ summary, rationale, onBack, onSave, save
       <p className="provenance">{provenanceLine()}</p>
 
       <div className="actions">
-        <button type="button" className="button button--secondary" onClick={onBack}>
-          Back to edit
-        </button>
         <button type="button" className="button button--primary" onClick={onSave}>
           Save draft
+        </button>
+        <button type="button" className="button button--secondary" onClick={onBack}>
+          Back to edit
         </button>
         {/* Inside the bar, so the save message stays in view while scrolling. */}
         <SaveStatus saveState={saveState} onRetry={onRetrySave} />
