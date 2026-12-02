@@ -62,7 +62,7 @@ Running list of design decisions for Claude Code. Based on direction C (Friendly
 - Order: Save is the primary button on both screens and is always first (left), in the same position on both. The navigation button is second: "Review summary" on the plan, "Back to edit" on the summary.
 - The action bar is fixed to the bottom of the screen while scrolling, on both screens, with the card background, a thin top border and a soft shadow. The page has bottom padding and scroll-padding-bottom so the last content and keyboard focus are never hidden behind it. It stays compact on narrow screens.
 - "Review summary" while the plan is over 160 is aria-disabled (focusable, does nothing when activated), is linked to the "N hours too many" message with aria-describedby, and shows the visible line "Lower the extra hours first" beside it.
-- Saved state: after saving, Save becomes a pale green "Saved" button with a tick. Any edit on the plan returns it to "Save". One shared component and one saved state serve both screens, so the summary shows "Saved" when the plan is saved. There is no separate info box.
+- Saved state: after saving, Save becomes a pale green "Saved" button, with no tick (the tick is only on the message beside it). Any edit on the plan returns it to "Save". One shared component and one saved state serve both screens, so the summary shows "Saved" when the plan is saved. There is no separate info box.
 - Failed save: "Your proposal couldn't be stored on this device. Your entries are still here." in the error box, with a tertiary "Try again" button.
 - Loading: skeleton blocks use the bar track colour #e6dfce, pulsing gently to the card line colour #ddd5c3 (about 1.6s a cycle), static with reduce motion, with the text "Loading the team's baseline…".
 
