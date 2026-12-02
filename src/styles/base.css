@@ -944,18 +944,84 @@ fieldset {
   resize: vertical;
 }
 
-/* Buttons */
-.actions {
+/* Action bar: the button row stays fixed to the bottom of the window on both screens.
+   Card background, a thin top line and a soft shadow, so content scrolling under it doesn't show through.
+   On wide screens it keeps to the page's content width; on narrow ones it runs edge to edge, compact. */
+:root {
+  /* Room kept clear at the bottom of the page, so the last section and keyboard focus are never under the bar. */
+  --action-bar-space: 7rem;
+  --page-gutter: clamp(16px, 4vw, 48px);
+}
+
+html {
+  scroll-padding-bottom: var(--action-bar-space);
+}
+
+.page--plan,
+.page--summary {
+  padding-bottom: calc(var(--action-bar-space) + var(--space-4));
+}
+
+.actions,
+.page--summary > .actions {
+  position: fixed;
+  z-index: 10;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: calc(min(var(--page-width), 100vw) - 2 * var(--page-gutter));
+  max-width: none;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 12px;
-  margin-top: var(--space-6);
+  margin: 0;
+  padding: 12px var(--card-padding);
+  background: var(--color-background);
+  border-top: 1px solid var(--color-border-faint);
+  border-radius: var(--radius-card) var(--radius-card) 0 0;
+  box-shadow: 0 -6px 18px rgba(90, 70, 30, 0.08);
 }
 
-.page--plan .actions {
-  margin-top: 0;
+@media (max-width: 600px) {
+  .actions,
+  .page--summary > .actions {
+    width: 100%;
+    gap: 8px;
+    padding: 8px 16px;
+    border-radius: 0;
+  }
+
+  .actions .button:not(.button--small) {
+    padding: 10px 16px;
+  }
+
+  /* Both buttons stay on one line; the hint and save message go on their own short line beneath. */
+  .actions__hint,
+  .actions .save-status {
+    order: 1;
+    flex-basis: 100%;
+  }
+
+  .actions__hint {
+    font-size: 12.5px;
+  }
 }
+
+@media (max-width: 600px) {
+  :root {
+    --action-bar-space: 8rem;
+  }
+}
+
+/* Beside an aria-disabled "Review summary": says why, in words. */
+.actions__hint {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--color-text-muted);
+}
+
+/* Buttons */
 
 .button {
   padding: 12px 22px;
@@ -981,13 +1047,17 @@ fieldset {
   box-shadow: 0 4px 12px rgba(33, 115, 70, 0.3);
 }
 
+/* Secondary: a bold, dark ghost button. No border or fill (the transparent border keeps it the same
+   size as a primary button); a soft tint on hover. The focus ring is the shared one. */
 .button--secondary {
-  background: var(--color-background);
-  color: var(--color-accent);
+  background: transparent;
+  border-color: transparent;
+  color: var(--color-text);
+  font-weight: 700;
 }
 
 .button--secondary:hover {
-  background: var(--color-accent-soft);
+  background: color-mix(in srgb, var(--color-text) 8%, transparent);
 }
 
 /* aria-disabled: looks disabled and ignores clicks, but stays focusable so it can say why. */
@@ -1005,8 +1075,8 @@ fieldset {
   max-width: var(--reading-width);
 }
 
-/* On the plan screen the message sits beside the buttons. */
-.save-status--refreshed {
+/* Inside the action bar the message sits beside the buttons (and wraps below them if there's no room). */
+.actions .save-status {
   flex: 1 1 14rem;
   margin-top: 0;
 }

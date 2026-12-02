@@ -71,8 +71,9 @@ export default function SummaryScreen({ summary, rationale, onBack, onSave, save
         <button type="button" className="button button--primary" onClick={onSave}>
           Save draft
         </button>
+        {/* Inside the bar, so the save message stays in view while scrolling. */}
+        <SaveStatus saveState={saveState} onRetry={onRetrySave} />
       </div>
-      <SaveStatus saveState={saveState} onRetry={onRetrySave} />
     </main>
   );
 }

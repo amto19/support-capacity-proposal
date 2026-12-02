@@ -376,6 +376,8 @@ export default function PlanScreen({
         >
           Review summary
         </button>
+        {/* Says in words why the button above does nothing while the plan is over 160. */}
+        {isOver && <p className="actions__hint">{REVIEW_DISABLED_HINT}</p>}
         <button type="button" className="button button--secondary" onClick={handleSave}>
           Save
         </button>
