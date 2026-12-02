@@ -610,6 +610,16 @@ fieldset {
   color: var(--color-over);
 }
 
+/* Under a shortened overflow, lined up with the bar's right end. */
+.bar__shortened {
+  margin: 0;
+  text-align: right;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--color-over);
+  animation: fadein 0.2s ease-out;
+}
+
 /* A slanted gap across a shortened overflow: the bar isn't to scale past here. */
 .bar__break {
   position: absolute;

@@ -90,7 +90,7 @@ export default function CapacityBar({ title, segments, limit, overflow }) {
             {limit.teamTotal} hours: the team's total
           </p>
           <p className="bar__over-label" aria-hidden="true">
-            {overflow.overBy} over{overflow.capped && ' (bar shortened)'}
+            {overflow.overBy} over
           </p>
         </>
       )}
@@ -111,6 +111,13 @@ export default function CapacityBar({ title, segments, limit, overflow }) {
         )}
         {limit && <span className={`bar__limit${overflow ? ' bar__limit--on' : ''}`} aria-hidden="true" />}
       </div>
+
+      {/* Under the bar's right end rather than beside "N over", where it wouldn't fit in the card. */}
+      {overflow?.capped && (
+        <p className="bar__shortened" aria-hidden="true">
+          (bar shortened)
+        </p>
+      )}
 
       {overflow && (
         // The line, rust part, break and labels are visual, so say the same thing in words.
