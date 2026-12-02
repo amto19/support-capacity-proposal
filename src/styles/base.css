@@ -514,12 +514,6 @@ fieldset {
   transition: width 0.25s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
-/* Empty slots: no divider and no outline. */
-.bar__piece.z {
-  border-right-width: 0;
-  outline: 0;
-}
-
 .bar__piece.first {
   border-radius: var(--radius-bar) 0 0 var(--radius-bar);
 }
@@ -568,7 +562,16 @@ fieldset {
   outline-color: #fff;
 }
 
-/* The 160 line: always on the Proposed bar, shown only when the plan goes over. */
+/* Empty slots (zero width): no divider and no outline. This must come after, and be at least as
+   specific as, the projected rule above. Otherwise a zero-width projected slot still draws its
+   dashed outline as a thin dashed line, which is what left stray dashes at the end of the bar. */
+.bar__piece.z,
+.bar__piece.z[data-projected] {
+  border-right-width: 0;
+  outline: 0;
+}
+
+/* The 160 line: on the Proposed bar only while the plan is over 160. Fades in when it appears. */
 .bar__limit {
   position: absolute;
   left: var(--mark, 80%);
@@ -577,13 +580,8 @@ fieldset {
   width: 2px;
   margin-left: -1px;
   background: var(--color-limit-line);
-  opacity: 0;
-  transition: opacity 0.2s ease-out;
   pointer-events: none;
-}
-
-.bar__limit--on {
-  opacity: 1;
+  animation: fadein 0.2s ease-out;
 }
 
 /* Labels either side of the line, on the same row as "Proposed". They fade in once when they appear. */

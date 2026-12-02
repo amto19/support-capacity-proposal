@@ -69,8 +69,8 @@ function slotClass(slot) {
  * The strip is purely visual; the legend underneath carries every piece's name and exact hours,
  * so no numbers sit inside the bar and nothing depends on reading the strip.
  *
- * limit: { teamTotal, share } where the team's total sits. Its line is always there on the
- *   Proposed bar but only shows when the plan goes over. It never moves.
+ * limit: { teamTotal, share } where the team's total sits. Its line and label exist only while
+ *   the plan is over 160 (with `overflow`). It never moves.
  * overflow (over-allocated plans only): { overBy, proposedTotal, startShare, endShare, capped, breakShare }.
  *   The hours past 160 are drawn in rust, with an "N over" label and a break mark if the bar was shortened.
  */
@@ -109,7 +109,8 @@ export default function CapacityBar({ title, segments, limit, overflow }) {
         {overflow?.capped && (
           <span className="bar__break" style={{ left: percent(overflow.breakShare) }} aria-hidden="true" />
         )}
-        {limit && <span className={`bar__limit${overflow ? ' bar__limit--on' : ''}`} aria-hidden="true" />}
+        {/* Only while the plan is over 160; it fades in when it appears. */}
+        {limit && overflow && <span className="bar__limit" aria-hidden="true" />}
       </div>
 
       {/* Under the bar's right end rather than beside "N over", where it wouldn't fit in the card. */}
