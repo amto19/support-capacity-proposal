@@ -1047,17 +1047,27 @@ html {
   box-shadow: 0 4px 12px rgba(33, 115, 70, 0.3);
 }
 
-/* Secondary: a bold, dark ghost button. No border or fill (the transparent border keeps it the same
-   size as a primary button); a soft tint on hover. The focus ring is the shared one. */
 .button--secondary {
-  background: transparent;
-  border-color: transparent;
-  color: var(--color-text);
-  font-weight: 700;
+  background: var(--color-background);
+  color: var(--color-accent);
 }
 
 .button--secondary:hover {
-  background: color-mix(in srgb, var(--color-text) 8%, transparent);
+  background: var(--color-accent-soft);
+}
+
+/* Tertiary: only inside message and dialog boxes (such as "Try again" in the failed-save box).
+   A bold, dark ghost button: no border or fill (the transparent border keeps its size), a soft tint
+   on hover. The focus ring is the shared one. */
+.button--tertiary {
+  background: transparent;
+  border-color: transparent;
+  color: var(--button-tertiary-text);
+  font-weight: 700;
+}
+
+.button--tertiary:hover {
+  background: var(--button-tertiary-hover);
 }
 
 /* aria-disabled: looks disabled and ignores clicks, but stays focusable so it can say why. */

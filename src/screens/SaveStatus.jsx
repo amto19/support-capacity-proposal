@@ -49,7 +49,7 @@ export default function SaveStatus({ saveState, onRetry, refreshed = false, flas
         {saveState === SAVE_STATE.FAILED && (
           <Callout kind="error" size="small">
             <p>{SAVE_FAILED_MESSAGE}</p>
-            <button type="button" className="button button--secondary button--small" onClick={onRetry}>
+            <button type="button" className="button button--tertiary button--small" onClick={onRetry}>
               Try again
             </button>
           </Callout>

@@ -27,6 +27,10 @@
   --radius-swatch: 4px;
   --radius-tag: 6px;
 
+  /* Tertiary button (inside message and dialog boxes): dark text, soft tint on hover. */
+  --button-tertiary-text: var(--color-text);
+  --button-tertiary-hover: color-mix(in srgb, var(--color-text) 8%, transparent);
+
   /* Cards */
   --card-shadow: 0 1px 2px rgba(90, 70, 30, 0.06), 0 6px 18px rgba(90, 70, 30, 0.08);
   --card-padding: 24px;
