@@ -86,6 +86,4 @@
   --page-width: 1120px;
   /* Long lines of prose are hard to read, so text blocks stop here. */
   --reading-width: 42rem;
-  /* The summary's text, bars and table (about 720px), left-aligned. */
-  --summary-width: 45rem;
 }

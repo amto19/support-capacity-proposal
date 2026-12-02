@@ -22,8 +22,9 @@ body {
   padding: clamp(18px, 4vw, 48px) clamp(16px, 4vw, 48px);
 }
 
-/* Plan screen: everything stacks with the same gap as between cards. */
-.page--plan {
+/* Both screens: everything stacks with the same gap as between cards, and fades in as it opens. */
+.page--plan,
+.page--summary {
   display: flex;
   flex-direction: column;
   gap: var(--card-gap);
@@ -81,7 +82,8 @@ h2 {
   gap: 12px 14px;
 }
 
-.page--plan h1 {
+.page--plan h1,
+.page--summary h1 {
   margin: 0;
   font-size: 17px;
   font-weight: 500;
@@ -108,17 +110,6 @@ h2 {
   height: 7px;
   border-radius: 50%;
   background: currentColor;
-}
-
-/* Still used by the summary screen until its own refresh step. */
-.draft-label {
-  display: inline-block;
-  margin: 0 0 var(--space-5);
-  padding: var(--space-1) var(--space-2);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  font-size: var(--font-size-small);
-  color: var(--color-text-muted);
 }
 
 /* Headline and the line under it */
@@ -830,21 +821,6 @@ fieldset {
   background: var(--color-accent);
 }
 
-/* The summary keeps its old bulleted list until its own refresh step. */
-.page--summary .unknowns-list {
-  display: block;
-  padding-left: var(--space-5);
-  list-style: disc;
-}
-
-.page--summary .unknowns-list li {
-  display: list-item;
-}
-
-.page--summary .unknowns-list li::before {
-  content: none;
-}
-
 /* Callout: icon + words. */
 .callout {
   --callout-strong: var(--color-text-muted);
@@ -1149,32 +1125,86 @@ html {
   }
 }
 
-/* Summary screen: the same page frame as the plan, so the left edges line up,
-   with its text, bars and table limited to a readable width, left-aligned.
-   Restyled in its own step; for now it only follows the shared colours. */
-.page--summary > * {
-  max-width: var(--summary-width);
+/* Summary screen: one column of cards in the same page frame as the plan.
+   Section headings are 20px bold (the table heading too), with 14px before the text under them,
+   or 8px before a grey line. */
+.page--summary h2,
+.page--summary .changes-table caption {
+  margin: 0 0 14px;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
 }
 
-.page--summary .bar {
-  margin-bottom: var(--space-5);
-}
-
-.summary-section {
-  margin-top: var(--space-6);
-}
-
-.summary-section p {
+/* The caption's gap is its own padding. */
+.page--summary .changes-table caption {
   margin: 0;
 }
 
-.summary-section .section-intro {
-  margin-bottom: var(--space-4);
+.page--summary h2.heading--with-intro {
+  margin-bottom: 8px;
 }
 
-/* The dashed-outline legend keeps its usual gap above the table. */
-.summary-section .bar-key {
-  margin-bottom: var(--space-5);
+.page--summary .card p {
+  margin: 0;
+}
+
+.page--summary .card .section-intro {
+  margin-bottom: 16px;
+}
+
+.page--summary .unknowns-list {
+  margin-top: 0;
+}
+
+/* The proposal box: the proposal on top, the "not approved" notice along the bottom on a very
+   faint fill (as the "Not yet assigned" box), in the accent green. */
+.summary-proposal.card {
+  padding: 0;
+  overflow: hidden;
+}
+
+.summary-proposal__main {
+  padding: var(--card-padding);
+}
+
+/* Two short lines with a small gap; words at medium weight, key numbers bold. */
+.summary-proposal__text {
+  max-width: 92ch;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.55;
+}
+
+.summary-proposal__line {
+  display: block;
+}
+
+.summary-proposal__line + .summary-proposal__line {
+  margin-top: 10px;
+}
+
+.summary-proposal__text strong {
+  font-weight: 700;
+}
+
+.page--summary .summary-proposal__notice {
+  display: flex;
+  gap: 12px;
+  margin: 0;
+  padding: 14px var(--card-padding);
+  background: color-mix(in srgb, var(--color-fill) 55%, var(--color-background));
+  border-top: 1px solid var(--color-border-faint);
+  color: var(--color-accent);
+  font-size: 14px;
+}
+
+.summary-proposal__icon {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
 }
 
 /* Keep the manager's own line breaks. */
@@ -1187,9 +1217,36 @@ html {
 }
 
 .provenance {
-  margin: var(--space-6) 0 0;
-  font-size: var(--font-size-small);
+  max-width: 70ch;
+  margin: 0;
+  font-size: 13px;
   color: var(--color-text-muted);
+}
+
+/* Summary bars entrance: each time the summary opens, both bars fade in and then roll out from the
+   left with a hard edge, deliberately slowly; Proposed starts .4s after Today. Values from the spec.
+   Off with reduced motion (the global rule). The plan screen's bars don't do this. */
+@keyframes barin {
+  0% {
+    opacity: 0;
+    clip-path: inset(0 100% 0 0);
+  }
+  25% {
+    opacity: 1;
+    clip-path: inset(0 100% 0 0);
+  }
+  100% {
+    opacity: 1;
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+.page--summary .bar__strip {
+  animation: barin 2.4s cubic-bezier(0.45, 0.05, 0.25, 1) both;
+}
+
+.page--summary .bar:nth-of-type(2) .bar__strip {
+  animation-delay: 0.4s;
 }
 
 /* The legend's "*": a link to the Estimate tag. The hit area is enlarged to 24 x 24px,

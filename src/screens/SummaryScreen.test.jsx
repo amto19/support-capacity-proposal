@@ -39,10 +39,10 @@ describe('the review summary', () => {
     expect(html).not.toContain('source-tag--measured');
   });
 
-  it('says "No reason entered yet." when the reason box is empty or only spaces', () => {
-    expect(render(example, '')).toContain('No reason entered yet.');
-    expect(render(example, '   ')).toContain('No reason entered yet.');
-    expect(render(example, 'Faster answers')).not.toContain('No reason entered yet.');
+  it('says "Nothing entered" when the reason box is empty or only spaces', () => {
+    expect(render(example, '')).toContain('Nothing entered');
+    expect(render(example, '   ')).toContain('Nothing entered');
+    expect(render(example, 'Faster answers')).not.toContain('Nothing entered');
   });
 
   it('uses no banned words, apart from the spec\'s own denials', () => {
