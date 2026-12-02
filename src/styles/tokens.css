@@ -1,8 +1,9 @@
 /* Shared design values. Everything else refers to these names,
-   so a change here changes it everywhere. */
+   so a change here changes it everywhere.
+   Visual refresh (direction C, "Friendly"): beige and teal colourway, from docs/visual-refresh-spec.md. */
 :root {
-  /* Type */
-  --font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  /* Type. Plus Jakarta Sans is loaded in index.html; the system font stands in if it can't load. */
+  --font-family: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-size-small: 0.875rem;
   --font-size-body: 1rem;
   --font-size-lead: 1.125rem;
@@ -17,63 +18,69 @@
   --space-5: 1.5rem;
   --space-6: 2rem;
 
-  --radius: 4px;
+  /* Corner radii */
+  --radius: 8px; /* inputs and small boxes */
+  --radius-card: 12px;
+  --radius-button: 9px;
+  --radius-bar: 8px;
+  --radius-swatch: 4px;
+  --radius-tag: 6px;
 
-  /* Neutral palette. Muted text is 7:1 on white; borders are 3.5:1 so controls stay visible. */
-  --color-background: #ffffff;
-  --color-text: #1a1a1a;
-  --color-text-muted: #545454;
-  --color-border: #8a8a8a;
-  --color-border-faint: #d0d0d0;
-  /* The one accent colour: only for things you can interact with (sliders now, buttons later).
-     A dusky indigo that sits with the task colours but is far darker than any of them.
-     8.0:1 on white, and white text on it is 8.0:1. */
-  --color-accent: #4a4c80;
+  /* Cards */
+  --card-shadow: 0 1px 2px rgba(90, 70, 30, 0.06), 0 6px 18px rgba(90, 70, 30, 0.08);
+  --card-padding: 24px;
+  --card-gap: 22px;
 
-  /* Message colours. Used only for conflicts and errors, always with an icon and words.
-     One red for every error: invalid entries, the conflict message, and the overflow and "over" label on the bar.
-     Red is 6.7:1 on white and 5.9:1 on its pale background; dark text on the pale background is 15:1.
-     Checked against the bar colours under simulated colour blindness: 36+ from Exceptions, 52+ from Coaching. */
-  --color-error: #b3201a;
-  --color-error-bg: #fdecea;
-  /* Over the bar pieces past the 160 line. Translucent so the pieces still show through. */
-  --color-error-tint: color-mix(in srgb, var(--color-error) 22%, transparent);
-  /* Ochre warning: not used on the plan screen since the conflict became an error. Kept for later stages. */
+  /* Neutral palette (beige) */
+  --color-page: #f2ece0;
+  --color-background: #fbf8f2; /* cards: warm off-white */
+  --color-fill: #eee7d8;
+  --color-text: #2a2823;
+  --color-text-muted: #6b665a;
+  --color-border-faint: #ddd5c3; /* card line */
+  --color-border: #8f876e; /* input border */
+  --color-track: #e6dfce; /* slider track */
+
+  /* The one accent colour, for things you can interact with: sliders, buttons, focus, the chip, links. */
+  --color-accent: #217346;
+  --color-accent-soft: #dcebdf;
+
+  /* Over 160: dusty rust. Only for the hours past 160 and the "N over" label. */
+  --color-over: #b44a35;
+
+  /* Message boxes for errors (the over message, field errors, a failed save). Always with an icon and words. */
+  --color-error-bg: #f8e7e0;
+  --color-error-line: #dfb09f;
+  --color-error-text: #6e2a1c;
+
+  /* Ochre warning: not used since the conflict became an error. Kept because the Callout has a warning kind. */
   --color-warning: #8a5a12;
   --color-warning-bg: #fbf3e0;
 
-  /* The solid line marking the team's 160 hours on the Proposed bar. Shown only in a conflict; never moves. */
+  /* The solid line marking the team's 160 hours on the Proposed bar. Shown only when the plan goes over. */
   --color-limit-line: var(--color-text);
 
-  /* Neutral fill, used by the Baseline source tag. */
-  --color-fill: #e6e6e6;
+  /* One muted colour per task: dusty teal and green, no warm colours. */
+  --task-triage: #86b0b2; /* dusty teal */
+  --task-coaching: #c6dcda; /* pale teal */
+  --task-quality: #d9e8bd; /* pale lime */
+  --task-exceptions: #5f9a7a; /* deeper sage green */
+  --task-knowledge: #b0d283; /* lime */
 
-  /* One muted colour per task, the same in both bars and the label chips.
-     Deliberately not blue (the accent means clickable) and not red, amber or green
-     (they suggest error, warning, success). Lightness alternates light / darker in
-     task order, so neighbours differ even without colour vision.
-     Dark text on each is at least 5.8:1. Neighbours were checked under simulated
-     protanopia, deuteranopia and tritanopia and stay clearly distinct (Delta E 21+). */
-  --task-triage: #d3cbe8;     /* lavender, light */
-  --task-exceptions: #b99a80; /* clay, darker */
-  --task-knowledge: #b5d3cf;  /* sea-glass, light */
-  --task-coaching: #a98ca7;   /* plum, darker */
-  --task-quality: #e0d4b9;    /* sand, light */
+  /* Projected (added) hours: the task's colour mixed about 40% with white, plus the dashed outline. */
+  --projected-mix: 40%;
+  --color-dash: #4a4638;
+  --border-projected: 2px dashed var(--color-dash);
 
-  /* Added (projected) hours: the task's colour mixed half with white, plus the dashed outline. */
-  --projected-mix: 50%;
-  /* Dashed outline = projected. Used by bar pieces, swatches and the Estimate tag. */
-  --border-projected: 2px dashed var(--color-text-muted);
+  --font-size-section: 17px;
 
-  --font-size-section: 1.25rem;
+  --bar-height: 38px;
+  --slider-track: 10px;
+  --slider-thumb: 26px;
 
-  --bar-height: 2.25rem;
-
-  --page-width: 72rem;
+  --page-width: 1120px;
   /* Long lines of prose are hard to read, so text blocks stop here. */
   --reading-width: 42rem;
   /* The summary's text, bars and table (about 720px), left-aligned. */
   --summary-width: 45rem;
-  /* The two-column breakpoint (64rem, about 1024px) lives in base.css:
-     CSS can't use variables inside media queries. */
 }

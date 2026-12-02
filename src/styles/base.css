@@ -7,16 +7,58 @@
 body {
   margin: 0;
   font-family: var(--font-family);
-  font-size: var(--font-size-body);
+  font-size: 15px;
   line-height: var(--line-height);
   color: var(--color-text);
-  background: var(--color-background);
+  background: var(--color-page);
+  font-variant-numeric: tabular-nums;
 }
 
+/* The page is a container, so the layout responds to its own width ("container queries" below). */
 .page {
+  container-type: inline-size;
   max-width: var(--page-width);
   margin: 0 auto;
-  padding: var(--space-6) var(--space-4);
+  padding: clamp(18px, 4vw, 48px) clamp(16px, 4vw, 48px);
+}
+
+/* Plan screen: everything stacks with the same gap as between cards. */
+.page--plan {
+  display: flex;
+  flex-direction: column;
+  gap: var(--card-gap);
+  animation: screenin 0.25s ease-out;
+}
+
+@keyframes screenin {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes fadein {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 h1 {
@@ -25,6 +67,50 @@ h1 {
   margin: 0 0 var(--space-2);
 }
 
+h2 {
+  font-size: 20px;
+  line-height: 1.3;
+  margin: 0 0 var(--space-2);
+}
+
+/* Title and status chip */
+.page-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 14px;
+}
+
+.page--plan h1 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+}
+
+.status-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.status-chip::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+/* Still used by the summary screen until its own refresh step. */
 .draft-label {
   display: inline-block;
   margin: 0 0 var(--space-5);
@@ -35,42 +121,111 @@ h1 {
   color: var(--color-text-muted);
 }
 
-/* Reserve room for the two-line sentence so swapping in the shorter
-   placeholder doesn't make everything below it jump. */
+/* Headline and the line under it */
+.lead {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Room for two lines is reserved so swapping in a shorter sentence doesn't make everything below jump. */
 .sentence {
-  max-width: var(--reading-width);
-  font-size: var(--font-size-lead);
-  min-height: calc(2 * var(--line-height) * var(--font-size-lead));
-  margin: 0 0 var(--space-6);
+  margin: 0;
+  max-width: 58ch;
+  font-size: clamp(18px, 2.4cqi, 21px);
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: -0.012em;
+  min-height: 2.8em;
+  text-wrap: balance;
 }
 
 .sentence--placeholder {
   color: var(--color-text-muted);
 }
 
-fieldset {
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  padding: var(--space-4) var(--space-5) var(--space-5);
+.projection-note {
+  align-self: flex-start;
   margin: 0;
+  padding: 10px 16px;
+  background: var(--color-background);
+  border-radius: var(--radius);
+  box-shadow: var(--card-shadow);
+  text-wrap: balance;
 }
 
-legend {
-  font-weight: 600;
-  padding: 0 var(--space-2);
+/* Cards */
+.card {
+  min-width: 0;
+  margin: 0;
+  padding: var(--card-padding);
+  background: var(--color-background);
+  border-radius: var(--radius-card);
+  box-shadow: var(--card-shadow);
 }
 
-/* "Your plan" is an h2 for heading navigation, but keeps the legend's look. */
+/* Section headings on the plan screen: 17px bold, including the table heading. */
+.page--plan h2,
+.table-heading,
+.changes-table caption {
+  margin: 0 0 4px;
+  font-size: var(--font-size-section);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+.section-intro {
+  margin: 0 0 16px;
+  font-size: 14px;
+  color: var(--color-text-muted);
+}
+
+fieldset {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+/* The legend floats so it sits inside the card like any other heading. */
+.plan-layout__plan > legend {
+  float: left;
+  width: 100%;
+  padding: 0;
+}
+
+/* "Your plan" is an h2 for heading navigation, styled like the other section headings. */
 .legend-heading {
   margin: 0;
-  font-size: inherit;
-  font-weight: inherit;
-  line-height: inherit;
 }
 
+.plan-fields {
+  clear: both;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  padding-top: 12px;
+}
+
+/* "Not yet assigned": a very faint box with the number on the right. */
 .unallocated {
-  margin: var(--space-5) 0 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin: 22px 0 0;
+  padding: 11px 14px;
+  background: color-mix(in srgb, var(--color-fill) 55%, var(--color-background));
+  border-radius: var(--radius);
+  font-size: 14.5px;
+  font-weight: 500;
+  color: var(--color-text-muted);
+}
+
+.unallocated strong {
   font-weight: 600;
+  color: var(--color-text);
 }
 
 /* Hidden on screen but still read by screen readers. */
@@ -88,7 +243,7 @@ legend {
 
 /* HoursField */
 .hours-field + .hours-field {
-  margin-top: var(--space-5);
+  margin-top: 0;
 }
 
 .hours-field__label {
@@ -96,76 +251,197 @@ legend {
   font-weight: 600;
 }
 
-.hours-field__hint,
-.hours-field__note {
+.hours-field__hint {
   margin: 0;
-  font-size: var(--font-size-small);
+  font-size: 13.5px;
   color: var(--color-text-muted);
 }
 
 .hours-field__controls {
   display: flex;
   align-items: center;
-  gap: var(--space-4);
-  margin-top: var(--space-2);
+  gap: 16px;
+  margin-top: 8px;
 }
 
+/* Sliders: 10px track with an accent fill up to the thumb, 26px round thumb. */
 .hours-field__slider {
+  --fill: 0%;
   flex: 1;
   min-width: 0;
-  /* Colours the browser's own slider handle and filled track. */
-  accent-color: var(--color-accent);
+  height: calc(var(--slider-thumb) + 6px);
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.hours-field__slider::-webkit-slider-runnable-track {
+  height: var(--slider-track);
+  border-radius: 999px;
+  background: linear-gradient(to right, var(--color-accent) var(--fill), var(--color-track) var(--fill));
+}
+
+.hours-field__slider::-moz-range-track {
+  height: var(--slider-track);
+  border-radius: 999px;
+  background: var(--color-track);
+}
+
+.hours-field__slider::-moz-range-progress {
+  height: var(--slider-track);
+  border-radius: 999px;
+  background: var(--color-accent);
+}
+
+.hours-field__slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: var(--slider-thumb);
+  height: var(--slider-thumb);
+  margin-top: calc((var(--slider-track) - var(--slider-thumb)) / 2);
+  border: 3px solid var(--color-accent);
+  border-radius: 50%;
+  background: var(--color-background);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+  transition: box-shadow 0.15s, transform 0.15s;
+}
+
+.hours-field__slider::-moz-range-thumb {
+  width: calc(var(--slider-thumb) - 6px);
+  height: calc(var(--slider-thumb) - 6px);
+  border: 3px solid var(--color-accent);
+  border-radius: 50%;
+  background: var(--color-background);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+  transition: box-shadow 0.15s, transform 0.15s;
+}
+
+.hours-field__slider:hover::-webkit-slider-thumb {
+  box-shadow: 0 0 0 7px color-mix(in srgb, var(--color-accent) 16%, transparent), 0 1px 4px rgba(0, 0, 0, 0.2);
+}
+
+.hours-field__slider:hover::-moz-range-thumb {
+  box-shadow: 0 0 0 7px color-mix(in srgb, var(--color-accent) 16%, transparent), 0 1px 4px rgba(0, 0, 0, 0.2);
+}
+
+.hours-field__slider:active::-webkit-slider-thumb {
+  transform: scale(1.1);
+}
+
+.hours-field__slider:active::-moz-range-thumb {
+  transform: scale(1.1);
+}
+
+/* Number boxes and the reason box: accent border on hover; on focus, accent border and a soft halo. */
+.hours-field__number,
+.text-box {
+  font: inherit;
+  color: var(--color-text);
+  background: var(--color-background);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius);
+  transition: border-color 0.15s, box-shadow 0.15s;
 }
 
 .hours-field__number {
-  width: 5rem;
-  padding: var(--space-2);
-  font: inherit;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
+  width: 74px;
+  padding: 9px 8px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.hours-field__number:hover,
+.text-box:hover {
+  border-color: var(--color-accent);
+}
+
+.hours-field__number:focus,
+.text-box:focus {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 4px var(--color-accent-soft);
+  outline: none;
 }
 
 .hours-field__error {
-  margin: var(--space-2) 0 0;
-  font-size: var(--font-size-small);
+  margin: 8px 0 0;
 }
 
+/* The note beside the knowledge base field, with an info icon. */
 .hours-field__note {
-  margin-top: var(--space-2);
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  margin: 10px 0 0;
+  font-size: 13.5px;
+  color: var(--color-text-muted);
 }
 
-/* Narrow (one column): "Your plan", then "What changes", then the reason box, so the bars come
-   straight after the fields. The gap is tightened so the Proposed bar fits on a 768 x 1024 screen.
-   Wide (two columns): the reason box goes back under the fields, joined to the "Your plan" box. */
+.hours-field__note-icon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+}
+
+/* Plan layout.
+   Narrow (one column): "Your plan", then "What changes", then the reason box, so the bars come
+   straight after the fields; each is its own card.
+   Wide (two columns): the plan card on the left (about 370px), bars and table on the right.
+   The reason box goes back under the fields, and both sit on one shared card that stretches to the
+   height of the right column, with the reason box filling what's left. */
 .plan-layout {
   display: grid;
-  gap: var(--space-4);
-  align-items: start;
+  gap: var(--card-gap);
 }
 
-/* The reason box's own outline, matching "Your plan", for one-column layouts. */
+.plan-layout__card {
+  display: none;
+}
+
+.plan-layout__plan,
 .plan-layout__reason {
-  margin-top: 0;
-  padding: var(--space-4) var(--space-5) var(--space-5);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
+  padding: var(--card-padding);
+  background: var(--color-background);
+  border-radius: var(--radius-card);
+  box-shadow: var(--card-shadow);
 }
 
-@media (min-width: 64rem) {
+.plan-layout__changes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--card-gap);
+  min-width: 0;
+}
+
+@container (min-width: 860px) {
   .plan-layout {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-    /* The first row hugs "Your plan", so the reason box sits right under it. */
+    grid-template-columns: minmax(0, 370px) minmax(0, 1fr);
     grid-template-rows: auto 1fr;
-    column-gap: var(--space-6);
+    column-gap: var(--card-gap);
     row-gap: 0;
   }
 
-  .plan-layout__plan {
+  .plan-layout__card {
+    display: block;
     grid-column: 1;
+    grid-row: 1 / span 2;
+    background: var(--color-background);
+    border-radius: var(--radius-card);
+    box-shadow: var(--card-shadow);
+  }
+
+  .plan-layout__plan,
+  .plan-layout__reason {
+    position: relative;
+    grid-column: 1;
+    background: none;
+    box-shadow: none;
+    border-radius: 0;
+  }
+
+  .plan-layout__plan {
     grid-row: 1;
-    border-bottom: 0;
-    border-bottom-left-radius: 0;
-    border-bottom-right-radius: 0;
     padding-bottom: 0;
   }
 
@@ -174,26 +450,22 @@ legend {
     grid-row: 1 / span 2;
   }
 
-  /* Continues the "Your plan" box: no top edge, so the two read as one box. */
   .plan-layout__reason {
-    grid-column: 1;
     grid-row: 2;
-    border-top: 0;
-    border-top-left-radius: 0;
-    border-top-right-radius: 0;
+    padding-top: 22px;
   }
 }
 
-h2 {
-  font-size: var(--font-size-section);
-  line-height: 1.3;
-  margin: 0 0 var(--space-2);
+/* The reason box fills the remaining height and isn't resizable. */
+.plan-layout__reason {
+  display: flex;
+  flex-direction: column;
 }
 
-.section-intro {
-  margin: 0 0 var(--space-4);
-  font-size: var(--font-size-small);
-  color: var(--color-text-muted);
+.plan-layout__reason .text-box {
+  flex: 1;
+  min-height: 96px;
+  resize: none;
 }
 
 .page-section {
@@ -202,84 +474,187 @@ h2 {
 }
 
 /* Bars */
+.bars {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
 .bar {
-  margin-bottom: var(--space-5);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
 .bar__title {
-  font-size: var(--font-size-body);
-  margin: 0 0 var(--space-2);
+  margin: 0;
+  font-size: 14px;
+  font-weight: 650;
 }
 
+.bar__track {
+  position: relative;
+}
+
+/* The strip spans the whole 200-hour scale, with no visible track, so each bar appears to stop at 160. */
 .bar__strip {
   display: flex;
   height: var(--bar-height);
+  overflow: hidden;
 }
 
-/* Widths are percentages of 160, so both bars share one scale.
-   Borders sit inside each piece (border-box) and never stretch the bar. */
+/* Every slot is always there; only its width and classes change, so the width animates. */
 .bar__piece {
+  --piece-colour: transparent;
+  flex: none;
+  height: 100%;
+  background: var(--piece-colour);
   border-right: 2px solid var(--color-background);
+  transition: width 0.25s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
-/* Each piece and its label chip take their task's colour token.
-   Unallocated has no task, so it keeps no fill. */
-.bar__piece,
+/* Empty slots: no divider and no outline. */
+.bar__piece.z {
+  border-right-width: 0;
+  outline: 0;
+}
+
+.bar__piece.first {
+  border-radius: var(--radius-bar) 0 0 var(--radius-bar);
+}
+
+.bar__piece.last {
+  border-radius: 0 var(--radius-bar) var(--radius-bar) 0;
+}
+
+.bar__piece.first.last {
+  border-radius: var(--radius-bar);
+}
+
+/* Each piece and its legend chip take their task's colour. Unallocated has no task, so it stays unfilled. */
 .swatch {
   --piece-colour: transparent;
+  display: inline-block;
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border-radius: var(--radius-swatch);
   background: var(--piece-colour);
 }
 
 [data-task='triage'] { --piece-colour: var(--task-triage); }
-[data-task='exceptions'] { --piece-colour: var(--task-exceptions); }
-[data-task='knowledge'] { --piece-colour: var(--task-knowledge); }
 [data-task='coaching'] { --piece-colour: var(--task-coaching); }
 [data-task='quality'] { --piece-colour: var(--task-quality); }
+[data-task='exceptions'] { --piece-colour: var(--task-exceptions); }
+[data-task='knowledge'] { --piece-colour: var(--task-knowledge); }
 
-/* Projected: a lighter version of the task's colour, always with the dashed outline. */
+/* Projected: the task's colour mixed about 40% with white, always with the dashed outline. */
 .bar__piece[data-projected],
-.bar__piece[data-projected]:last-child,
 .swatch[data-projected] {
   background: color-mix(in srgb, var(--piece-colour) var(--projected-mix), var(--color-background));
-  border: var(--border-projected);
+  outline: 2px dashed var(--color-dash);
+  outline-offset: -2px;
 }
 
-.bar__piece:last-child {
-  border-right: 0;
+.swatch[data-projected] {
+  outline-width: 1.5px;
+  outline-offset: -1.5px;
 }
 
+/* Past 160: dusty rust. Projected hours there keep their dashes, in white. */
+.bar__piece.over {
+  background: var(--color-over);
+  outline-color: #fff;
+}
+
+/* The 160 line: always on the Proposed bar, shown only when the plan goes over. */
+.bar__limit {
+  position: absolute;
+  left: var(--mark, 80%);
+  top: -5px;
+  bottom: -5px;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--color-limit-line);
+  opacity: 0;
+  transition: opacity 0.2s ease-out;
+  pointer-events: none;
+}
+
+.bar__limit--on {
+  opacity: 1;
+}
+
+/* Labels either side of the line, on the same row as "Proposed". They fade in once when they appear. */
+.bar__limit-label,
+.bar__over-label {
+  position: absolute;
+  top: 0;
+  margin: 0;
+  white-space: nowrap;
+  animation: fadein 0.2s ease-out;
+}
+
+.bar__limit-label {
+  right: calc(100% - var(--mark, 80%) + 8px);
+  font-size: 12.5px;
+  color: var(--color-text-muted);
+}
+
+.bar__over-label {
+  left: var(--mark, 80%);
+  margin-left: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--color-over);
+}
+
+/* A slanted gap across a shortened overflow: the bar isn't to scale past here. */
+.bar__break {
+  position: absolute;
+  top: calc(-1 * var(--space-1));
+  bottom: calc(-1 * var(--space-1));
+  width: 0.625rem;
+  margin-left: -0.3125rem;
+  background: var(--color-background);
+  transform: skewX(-18deg);
+}
+
+/* Legend */
 .bar__labels {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-1) var(--space-4);
-  list-style: none;
-  margin: var(--space-2) 0 0;
+  gap: 6px 16px;
+  margin: 0;
   padding: 0;
-  font-size: var(--font-size-small);
+  list-style: none;
+  font-size: 13.5px;
 }
 
 .bar__label {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-1);
-}
-
-/* A flat colour chip, wider than tall and borderless, so it doesn't look like a checkbox. */
-.swatch {
-  display: inline-block;
-  flex: none;
-  width: 1.25rem;
-  height: 0.75rem;
-  border-radius: 2px;
+  gap: 7px;
 }
 
 .bar-key {
   display: flex;
   align-items: center;
-  gap: var(--space-2);
-  margin: 0 0 var(--space-5);
-  font-size: var(--font-size-small);
+  gap: 8px;
+  margin: 0;
+  font-size: 13.5px;
   color: var(--color-text-muted);
+}
+
+.bar-key__swatch {
+  display: inline-block;
+  flex: none;
+  width: 22px;
+  height: 13px;
+  border-radius: 3px;
+  outline: 2px dashed var(--color-dash);
+  outline-offset: -2px;
 }
 
 .not-ready {
@@ -287,69 +662,99 @@ h2 {
   color: var(--color-text-muted);
 }
 
-/* Table */
+/* Table: the hairlines run slightly wider than the text, and the text lines up with the card's. */
 .changes-table {
-  width: 100%;
+  width: calc(100% + 20px);
+  margin-inline: -10px;
   border-collapse: collapse;
-  font-variant-numeric: tabular-nums;
+  font-size: 14.5px;
 }
 
 .changes-table caption {
+  margin: 0;
+  padding: 0 10px 14px;
   text-align: left;
-  font-weight: 600;
-  padding-bottom: var(--space-2);
 }
 
 .changes-table th,
 .changes-table td {
-  padding: var(--space-2) var(--space-3);
+  padding: 11px 10px;
   border-bottom: 1px solid var(--color-border-faint);
   text-align: right;
 }
 
 .changes-table th:first-child {
   text-align: left;
-  padding-left: 0;
+}
+
+.changes-table thead th {
+  padding-top: 6px;
+  padding-bottom: 10px;
+  vertical-align: bottom;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-text-muted);
+  border-bottom-color: var(--color-text);
 }
 
 .changes-table tbody th {
   font-weight: normal;
 }
 
-.changes-table thead th {
-  font-size: var(--font-size-small);
-  color: var(--color-text-muted);
-  border-bottom-color: var(--color-border);
+.changes-table tbody th .swatch {
+  margin-right: 10px;
+  vertical-align: -2px;
 }
 
 .changes-table tfoot th,
 .changes-table tfoot td {
-  font-weight: 600;
-  border-top: 1px solid var(--color-border);
+  font-weight: 700;
+  border-top: 1px solid var(--color-text);
   border-bottom: 0;
+}
+
+@container (max-width: 520px) {
+  .changes-table {
+    font-size: 13.5px;
+  }
+
+  .changes-table tbody th .swatch {
+    display: none;
+  }
 }
 
 /* Source tags: solid = baseline, dashed = estimate, empty = no measured results. */
 .source-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
   display: grid;
-  gap: var(--space-3);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+@container (max-width: 760px) {
+  .source-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.source-list > li {
+  display: flex;
 }
 
 .source-tag {
   display: flex;
+  flex: 1;
   flex-direction: column;
-  gap: var(--space-1);
-  padding: var(--space-3) var(--space-4);
+  gap: 2px;
+  padding: 14px 16px;
   border-radius: var(--radius);
-  font-size: var(--font-size-small);
+  font-size: 14px;
 }
 
 .source-tag__kind {
-  font-weight: 600;
-  font-size: var(--font-size-body);
+  font-weight: 700;
 }
 
 .source-tag--baseline {
@@ -358,10 +763,12 @@ h2 {
 }
 
 .source-tag--estimate {
-  border: var(--border-projected);
+  background: var(--color-background);
+  border: 1.5px dashed var(--color-text);
 }
 
 .source-tag--measured {
+  background: var(--color-background);
   border: 1px solid var(--color-border-faint);
   color: var(--color-text-muted);
 }
@@ -370,44 +777,101 @@ h2 {
   color: var(--color-text);
 }
 
+/* A small source tag under a table column name: just the kind, same outlines as the full tags. */
+.source-tag--compact {
+  display: block;
+  flex: none;
+  width: max-content;
+  margin: 6px 0 0 auto;
+  padding: 2px 9px;
+  border-radius: var(--radius-tag);
+  font-size: 12px;
+  color: var(--color-text);
+}
+
+.source-tag--compact .source-tag__kind {
+  font-weight: 650;
+}
+
+.source-tag--compact.source-tag--estimate {
+  border-width: 1px;
+}
+
+/* Unknowns: accent dots */
 .unknowns-list {
-  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.unknowns-list li {
+  display: flex;
+  gap: 12px;
+}
+
+.unknowns-list li::before {
+  content: '';
+  flex: none;
+  width: 6px;
+  height: 6px;
+  margin-top: 0.62em;
+  border-radius: 50%;
+  background: var(--color-accent);
+}
+
+/* The summary keeps its old bulleted list until its own refresh step. */
+.page--summary .unknowns-list {
+  display: block;
   padding-left: var(--space-5);
+  list-style: disc;
 }
 
-.unknowns-list li + li {
-  margin-top: var(--space-1);
+.page--summary .unknowns-list li {
+  display: list-item;
 }
 
-/* Callout: icon + words. The kind sets the outline and icon colour; text stays near-black. */
+.page--summary .unknowns-list li::before {
+  content: none;
+}
+
+/* Callout: icon + words. */
 .callout {
   --callout-strong: var(--color-text-muted);
-  --callout-bg: var(--color-fill);
+  --callout-bg: color-mix(in srgb, var(--color-fill) 55%, var(--color-background));
+  --callout-line: var(--color-border-faint);
+  --callout-text: var(--color-text);
   display: flex;
-  gap: var(--space-3);
+  gap: 10px;
   align-items: flex-start;
-  padding: var(--space-3) var(--space-4);
+  padding: 12px 14px;
   background: var(--callout-bg);
-  border: 1px solid var(--callout-strong);
-  border-left-width: 4px;
-  color: var(--color-text);
+  border: 1px solid var(--callout-line);
+  border-radius: var(--radius);
+  color: var(--callout-text);
 }
 
 .callout--warning {
   --callout-strong: var(--color-warning);
   --callout-bg: var(--color-warning-bg);
+  --callout-line: var(--color-warning);
 }
 
+/* Errors: soft blush, a 1px border and dark rust text, always with the error icon. */
 .callout--error {
-  --callout-strong: var(--color-error);
+  --callout-strong: var(--color-error-text);
   --callout-bg: var(--color-error-bg);
+  --callout-line: var(--color-error-line);
+  --callout-text: var(--color-error-text);
 }
 
 .callout__icon {
   flex: none;
-  width: 1.25rem;
-  height: 1.25rem;
-  margin-top: 0.125rem;
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
   color: var(--callout-strong);
 }
 
@@ -427,91 +891,34 @@ h2 {
 .callout--small {
   gap: var(--space-2);
   padding: var(--space-2) var(--space-3);
-  font-size: var(--font-size-small);
+  font-size: 13.5px;
 }
 
 .callout--small .callout__icon {
-  width: 1rem;
-  height: 1rem;
+  width: 16px;
+  height: 16px;
 }
 
+/* The over message under the fields. */
 .plan-status {
-  margin-top: var(--space-5);
+  margin-top: 16px;
 }
 
-/* One focus style for every control, in the accent colour, so focus never looks like
-   the ochre warning. :focus-visible shows it for keyboard use, and always for text boxes. */
+.plan-status .callout {
+  font-weight: 600;
+  animation: rise 0.2s ease-out;
+}
+
+/* One focus style for every control: a 3px accent ring. :focus-visible shows it for keyboard use. */
 :where(input, button, a, select, textarea, summary, [tabindex]):focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: 3px solid var(--color-accent);
   outline-offset: 2px;
 }
 
-/* Over-allocated bar: a solid line at the team's total, and a solid red bracket for the overflow.
-   Solid on purpose: dashed means projected. */
-.bar__track {
-  position: relative;
-}
-
-.bar__limit-label {
-  margin: 0 0 var(--space-1);
-  font-size: var(--font-size-small);
-  text-align: right;
-}
-
-/* Keeps the label's space when the plan fits, so the bar stays still as it crosses into conflict. */
-.bar__limit-label--reserved {
-  visibility: hidden;
-}
-
-.bar__limit {
-  position: absolute;
-  top: calc(-1 * var(--space-2));
-  bottom: calc(-1 * var(--space-2));
-  width: 2px;
-  margin-left: -1px;
-  background: var(--color-limit-line);
-}
-
-/* Only the hours past the 160 line: a red tint with a solid red outline over the pieces. */
-.bar__overflow {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  background: var(--color-error-tint);
-  border: 2px solid var(--color-error);
-}
-
-/* A slanted white gap across a shortened overflow: the bar isn't to scale past here. */
-.bar__break {
-  position: absolute;
-  top: calc(-1 * var(--space-1));
-  bottom: calc(-1 * var(--space-1));
-  width: 0.625rem;
-  margin-left: -0.3125rem;
-  background: var(--color-background);
-  transform: skewX(-18deg);
-}
-
-.bar__over-label {
-  display: flex;
-  justify-content: flex-end;
-  white-space: nowrap;
-  align-items: center;
-  gap: var(--space-1);
-  margin: var(--space-1) 0 0;
-  font-size: var(--font-size-small);
-  font-weight: 600;
-  color: var(--color-error);
-}
-
-.bar__over-icon {
-  width: 1rem;
-  height: 1rem;
-}
-
-/* Labels and hints for fields other than HoursField (the reason box). */
+/* Labels for fields other than HoursField (the reason box). */
 .field-label {
   display: block;
+  margin-bottom: 8px;
   font-weight: 600;
 }
 
@@ -524,40 +931,46 @@ h2 {
 .text-box {
   display: block;
   width: 100%;
-  margin-top: var(--space-2);
-  padding: var(--space-2) var(--space-3);
-  font: inherit;
+  padding: 11px 12px;
   line-height: var(--line-height);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
   resize: vertical;
 }
 
-/* Buttons: one primary per screen, in the accent colour (white on indigo is 8:1). Never disabled. */
+/* Buttons */
 .actions {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-3);
+  align-items: center;
+  gap: 12px;
   margin-top: var(--space-6);
 }
 
+.page--plan .actions {
+  margin-top: 0;
+}
+
 .button {
-  padding: var(--space-2) var(--space-5);
+  padding: 12px 22px;
   font: inherit;
-  font-weight: 600;
-  border: 2px solid var(--color-accent);
-  border-radius: var(--radius);
+  font-weight: 650;
+  border: 1.5px solid var(--color-accent);
+  border-radius: var(--radius-button);
   cursor: pointer;
+  transition: background 0.15s, box-shadow 0.15s, transform 0.05s;
+}
+
+.button:active {
+  transform: translateY(1px);
 }
 
 .button--primary {
   background: var(--color-accent);
-  color: var(--color-background);
+  color: #fff;
 }
 
 .button--primary:hover {
-  background: color-mix(in srgb, var(--color-accent) 85%, black);
-  border-color: color-mix(in srgb, var(--color-accent) 85%, black);
+  filter: brightness(1.1);
+  box-shadow: 0 4px 12px rgba(33, 115, 70, 0.3);
 }
 
 .button--secondary {
@@ -566,7 +979,15 @@ h2 {
 }
 
 .button--secondary:hover {
-  background: color-mix(in srgb, var(--color-accent) 8%, var(--color-background));
+  background: var(--color-accent-soft);
+}
+
+.button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  filter: none;
+  box-shadow: none;
+  transform: none;
 }
 
 .save-status {
@@ -574,15 +995,57 @@ h2 {
   max-width: var(--reading-width);
 }
 
+/* On the plan screen the message sits beside the buttons. */
+.save-status--refreshed {
+  flex: 1 1 14rem;
+  margin-top: 0;
+}
+
+/* "Saved on this device.": fades in over .2s, stays 2.5s, fades out over .2s. */
+.save-flash {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  color: var(--color-text-muted);
+  animation: saveflash 2.9s ease forwards;
+}
+
+.save-flash__icon {
+  width: 16px;
+  height: 16px;
+  color: var(--color-accent);
+}
+
+@keyframes saveflash {
+  0% {
+    opacity: 0;
+  }
+  7% {
+    opacity: 1;
+  }
+  93% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
 .restored-note {
-  margin: 0 0 var(--space-5);
+  margin: 0;
   max-width: var(--reading-width);
 }
 
 /* Summary screen: the same page frame as the plan, so the left edges line up,
-   with its text, bars and table limited to a readable width, left-aligned. */
+   with its text, bars and table limited to a readable width, left-aligned.
+   Restyled in its own step; for now it only follows the shared colours. */
 .page--summary > * {
   max-width: var(--summary-width);
+}
+
+.page--summary .bar {
+  margin-bottom: var(--space-5);
 }
 
 .summary-section {
@@ -597,7 +1060,7 @@ h2 {
   margin-bottom: var(--space-4);
 }
 
-/* The dashed-outline legend keeps its usual gap above the table, as on the plan screen. */
+/* The dashed-outline legend keeps its usual gap above the table. */
 .summary-section .bar-key {
   margin-bottom: var(--space-5);
 }
@@ -617,7 +1080,6 @@ h2 {
   color: var(--color-text-muted);
 }
 
-
 /* The legend's "*": a link to the Estimate tag. The hit area is enlarged to 24 x 24px,
    because a bare asterisk is too small to click or tap reliably. The asterisk sits at the left
    of that area so it reads as "hours*", and the extra area extends into the empty space after it. */
@@ -636,27 +1098,25 @@ h2 {
   text-decoration: underline;
 }
 
-/* Loading placeholder: plain grey blocks roughly where the content appears.
-   A gentle pulse, switched off for people who ask their computer for reduced motion. */
+/* Loading placeholder: plain blocks roughly where the content appears, with a gentle pulse. */
 .loading-message {
-  margin: 0 0 var(--space-4);
+  margin: 0;
   color: var(--color-text-muted);
 }
 
 .placeholder {
   background: var(--color-fill);
-  border-radius: var(--radius);
+  border-radius: var(--radius-card);
   animation: placeholder-pulse 1.6s ease-in-out infinite;
 }
 
 .placeholder--sentence {
-  max-width: var(--reading-width);
+  max-width: 58ch;
   height: 3.5rem;
-  margin-bottom: var(--space-6);
 }
 
 .placeholder--plan {
-  height: 28rem;
+  height: 34rem;
 }
 
 .placeholder--line {
@@ -685,12 +1145,6 @@ h2 {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .placeholder {
-    animation: none;
-  }
-}
-
 /* A smaller button, for "Try again" inside a message. */
 .button--small {
   margin-top: var(--space-2);
@@ -705,6 +1159,10 @@ h2 {
   border-top: 1px solid var(--color-border-faint);
   max-width: var(--reading-width);
   font-size: var(--font-size-small);
+}
+
+.page--plan .demo-controls {
+  margin-top: 0;
 }
 
 .demo-controls summary {
@@ -727,20 +1185,12 @@ h2 {
   color: var(--color-accent);
 }
 
-/* A small source tag under a table column name: just the kind, same outlines as the full tags. */
-.source-tag--compact {
-  display: flex;
-  width: fit-content;
-  margin: var(--space-1) 0 0 auto;
-  padding: 0 var(--space-2);
-  font-size: var(--font-size-small);
-}
-
-.source-tag--compact .source-tag__kind {
-  font-size: var(--font-size-small);
-  font-weight: 600;
-}
-
-.source-tag--compact.source-tag--estimate {
-  border-width: 1px;
+/* All motion is quick and switches off for people who ask their computer for reduced motion. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
 }
