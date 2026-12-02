@@ -1269,6 +1269,11 @@ html {
   text-decoration: underline;
 }
 
+/* The "*" on the Estimate card: green, to match the legend's "*" that links to it. */
+.source-tag__marker {
+  color: var(--color-accent);
+}
+
 /* Loading placeholder: plain blocks roughly where the content appears, in the track colour so they
    stand out from the page, with a slow pulse to the slightly darker line colour. With reduced motion
    the global rule turns the pulse off, leaving the static track colour. */
