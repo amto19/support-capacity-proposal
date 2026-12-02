@@ -1079,6 +1079,12 @@ html {
   transform: none;
 }
 
+/* A dimmed secondary button ("Review summary" over 160) keeps its outline look and doesn't react to hover. */
+.button--secondary:disabled:hover,
+.button--secondary[aria-disabled='true']:hover {
+  background: var(--color-background);
+}
+
 .save-status {
   margin-top: var(--space-3);
   max-width: var(--reading-width);

@@ -69,7 +69,7 @@ export default function SummaryScreen({ summary, rationale, onBack, onSave, save
       <p className="provenance">{provenanceLine()}</p>
 
       <div className="actions">
-        <SaveButton kind="primary" onClick={handleSave} saveState={saveState} flashKey={flashKey} />
+        <SaveButton onClick={handleSave} saveState={saveState} flashKey={flashKey} />
         <button type="button" className="button button--secondary" onClick={onBack}>
           Back to edit
         </button>

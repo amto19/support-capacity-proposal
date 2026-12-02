@@ -9,9 +9,10 @@ import { SAVE_STATE } from './SaveStatus.jsx';
  * The layer is decoration only (the message beside the button says it in words), and it is keyed
  * by flashKey so its fade-in replays on every save without replacing the button, which keeps focus.
  */
-export default function SaveButton({ onClick, saveState, flashKey, kind = 'secondary' }) {
+export default function SaveButton({ onClick, saveState, flashKey }) {
+  // The primary action on both screens.
   return (
-    <button type="button" className={`button button--${kind} save-button`} onClick={onClick}>
+    <button type="button" className="button button--primary save-button" onClick={onClick}>
       Save
       {saveState === SAVE_STATE.SAVED && (
         <span className="save-button__saved" key={flashKey} aria-hidden="true">

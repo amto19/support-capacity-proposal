@@ -352,10 +352,12 @@ export default function PlanScreen({
       </section>
 
       <div className="actions">
+        {/* Save first and primary, in the same place on both screens. */}
+        <SaveButton onClick={handleSave} saveState={saveState} flashKey={flashKey} />
         <button
           type="button"
           id="review-summary-button"
-          className="button button--primary"
+          className="button button--secondary"
           onClick={handleReviewSummary}
           aria-disabled={isOver || undefined}
           aria-describedby={isOver ? 'plan-conflict' : undefined}
@@ -365,7 +367,6 @@ export default function PlanScreen({
         </button>
         {/* Says in words why the button above does nothing while the plan is over 160. */}
         {isOver && <p className="actions__hint">{REVIEW_DISABLED_HINT}</p>}
-        <SaveButton onClick={handleSave} saveState={saveState} flashKey={flashKey} />
         <SaveStatus saveState={saveState} onRetry={onRetrySave} flashKey={flashKey} />
       </div>
 
