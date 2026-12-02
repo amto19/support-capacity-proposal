@@ -39,7 +39,7 @@ export function proposalLines(summary) {
   const destinations = summary.tasks.filter((task) => task.id in DESTINATION_PHRASES && task.change > 0);
 
   if (destinations.length === 0) {
-    return [first, ['None of them is assigned yet.']];
+    return [first, ['None of them has been assigned yet.']];
   }
 
   const second = ['Of those, '];

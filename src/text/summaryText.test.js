@@ -32,7 +32,7 @@ describe('the proposal sentence', () => {
   it('released but nothing allocated', () => {
     expect(sentenceFor('48', '0', '0')).toBe(
       'As a projection, assuming AI assistance, triage could take 48 hours a week instead of 72, releasing up to 24 hours. ' +
-        'None of them is assigned yet.'
+        'None of them has been assigned yet.'
     );
   });
 
@@ -47,7 +47,7 @@ describe('the proposal sentence', () => {
     expect(sentenceFor('1', '0', '0')).toContain('triage could take 1 hour a week');
     // One hour left over reads "and 1 would not yet be assigned".
     expect(sentenceFor('71', '0', '0')).toBe(
-      'As a projection, assuming AI assistance, triage could take 71 hours a week instead of 72, releasing up to 1 hour. None of them is assigned yet.'
+      'As a projection, assuming AI assistance, triage could take 71 hours a week instead of 72, releasing up to 1 hour. None of them has been assigned yet.'
     );
     expect(sentenceFor('70', '1', '0')).toMatch(/and 1 would not yet be assigned to any task\.$/);
   });
