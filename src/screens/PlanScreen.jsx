@@ -111,13 +111,21 @@ function PlanStatus({ plan }) {
     );
   }
   if (plan.status === PLAN_STATUS.OVER_ALLOCATED) {
+    // Every released hour is assigned (and more), so none is left unassigned: the box shows 0.
     const message = conflictMessage(plan.overBy);
     return (
-      <div className="plan-status">
-        <Callout kind="error" id="plan-conflict" tabIndex={-1}>
-          {message.title} {message.body}
-        </Callout>
-      </div>
+      <>
+        <p className="unallocated">
+          <span>{NOT_YET_ASSIGNED}</span>
+          <strong>{hours(0)}</strong>
+        </p>
+        <div className="plan-status">
+          {/* "Review summary" points here with aria-describedby, so it says why it's unavailable. */}
+          <Callout kind="error" id="plan-conflict" tabIndex={-1}>
+            {message.title} {message.body}
+          </Callout>
+        </div>
+      </>
     );
   }
   // Invalid: each field shows its own message, so this line stays plain.
@@ -173,9 +181,12 @@ export default function PlanScreen({
     onEntryChange(field, text);
   };
 
-  // Disabled while the plan is over 160 (the message under the fields says why).
-  // If an entry is invalid, take the manager to the first field that needs fixing.
+  // While the plan is over 160 the button is aria-disabled: it looks disabled and ignores clicks,
+  // but stays focusable and is described by the "N hours too many" message, so keyboard and
+  // screen-reader users can still find it and hear why. If an entry is invalid, take the manager
+  // to the first field that needs fixing.
   function handleReviewSummary() {
+    if (isOver) return;
     if (plan.status === PLAN_STATUS.READY) {
       onOpenSummary();
       return;
@@ -215,7 +226,7 @@ export default function PlanScreen({
       {restored && (
         <div className="restored-note">
           <Callout kind="info" size="small">
-            Your saved draft from this device is loaded.
+            Your proposal from this device is loaded.
           </Callout>
         </div>
       )}
@@ -359,7 +370,8 @@ export default function PlanScreen({
           id="review-summary-button"
           className="button button--primary"
           onClick={handleReviewSummary}
-          disabled={isOver}
+          aria-disabled={isOver || undefined}
+          aria-describedby={isOver ? 'plan-conflict' : undefined}
           title={isOver ? REVIEW_DISABLED_HINT : undefined}
         >
           Review summary

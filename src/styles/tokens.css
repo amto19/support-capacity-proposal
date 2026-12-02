@@ -2,7 +2,8 @@
    so a change here changes it everywhere.
    Visual refresh (direction C, "Friendly"): beige and teal colourway, from docs/visual-refresh-spec.md. */
 :root {
-  /* Type. Plus Jakarta Sans is loaded in index.html; the system font stands in if it can't load. */
+  /* Type. Plus Jakarta Sans is served with the app (@fontsource, imported in main.jsx);
+     the system font stands in if it can't load. */
   --font-family: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-size-small: 0.875rem;
   --font-size-body: 1rem;

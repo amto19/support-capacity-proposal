@@ -982,7 +982,9 @@ fieldset {
   background: var(--color-accent-soft);
 }
 
-.button:disabled {
+/* aria-disabled: looks disabled and ignores clicks, but stays focusable so it can say why. */
+.button:disabled,
+.button[aria-disabled='true'] {
   opacity: 0.45;
   cursor: not-allowed;
   filter: none;

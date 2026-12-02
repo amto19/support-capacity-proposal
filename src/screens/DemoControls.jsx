@@ -8,7 +8,7 @@ export default function DemoControls() {
   return (
     <details className="demo-controls">
       <summary>Demo controls</summary>
-      <p>These links reload the page. Save your draft first to keep your entries.</p>
+      <p>These links reload the page. Save your proposal first to keep your entries.</p>
       <ul>
         <li>
           <a href={`${page}?state=loading`}>Slow loading (about 4 seconds)</a>

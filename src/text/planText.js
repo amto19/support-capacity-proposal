@@ -9,7 +9,7 @@ export const NOT_YET_ASSIGNED = 'Not yet assigned';
 
 // After "Save draft" on the summary screen. Both use banned words only to deny them, as the spec's own wording does.
 export const SAVED_MESSAGE = 'Draft saved on this device. Nothing has been approved or changed.';
-export const SAVE_FAILED_MESSAGE = "Your draft couldn't be saved. Your entries are still here.";
+export const SAVE_FAILED_MESSAGE = "Your proposal couldn't be stored on this device. Your entries are still here.";
 
 // Visual refresh (plan screen). The summary screen moves to these in the next step.
 // "Saved" is the refresh spec's own wording for the message after "Save".
