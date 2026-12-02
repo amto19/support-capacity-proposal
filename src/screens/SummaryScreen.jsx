@@ -4,6 +4,7 @@ import CapacityBar from '../components/CapacityBar.jsx';
 import { UNKNOWNS } from '../data/teamCapacity.js';
 import { proposalSentence, teamIntro, provenanceLine } from '../text/summaryText.js';
 import SaveStatus from './SaveStatus.jsx';
+import useSave from './useSave.js';
 
 /**
  * Screen 2: a read-only summary the team and the manager's manager can both read.
@@ -11,6 +12,8 @@ import SaveStatus from './SaveStatus.jsx';
  */
 export default function SummaryScreen({ summary, rationale, onBack, onSave, saveState, onRetrySave }) {
   const reason = rationale.trim();
+  // The same saving as the plan screen (shared hook and message).
+  const { handleSave, flashKey } = useSave(onSave);
 
   return (
     <main className="page page--summary">
@@ -65,14 +68,14 @@ export default function SummaryScreen({ summary, rationale, onBack, onSave, save
       <p className="provenance">{provenanceLine()}</p>
 
       <div className="actions">
-        <button type="button" className="button button--primary" onClick={onSave}>
-          Save draft
+        <button type="button" className="button button--primary" onClick={handleSave}>
+          Save
         </button>
         <button type="button" className="button button--secondary" onClick={onBack}>
           Back to edit
         </button>
         {/* Inside the bar, so the save message stays in view while scrolling. */}
-        <SaveStatus saveState={saveState} onRetry={onRetrySave} />
+        <SaveStatus saveState={saveState} onRetry={onRetrySave} flashKey={flashKey} />
       </div>
     </main>
   );

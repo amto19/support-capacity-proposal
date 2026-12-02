@@ -1,5 +1,5 @@
 import Callout from '../components/Callout.jsx';
-import { SAVED_MESSAGE, SAVE_FAILED_MESSAGE, PLAN_SAVED_MESSAGE } from '../text/planText.js';
+import { SAVE_FAILED_MESSAGE, PLAN_SAVED_MESSAGE } from '../text/planText.js';
 
 export const SAVE_STATE = { NONE: 'none', SAVED: 'saved', FAILED: 'failed' };
 
@@ -20,30 +20,25 @@ function TickIcon() {
 }
 
 /**
- * The message after saving, on both screens.
+ * The message after saving, the same on both screens (use it with the useSave hook).
  * Both regions are always on the page (empty until needed), so screen readers announce what appears:
  * the saved message politely, the error straight away (role="alert"), because a failed save matters more.
  *
- * refreshed (plan screen, visual refresh): "Saved on this device." with a tick, which fades in,
- * stays about 2.5 seconds and fades out. The summary screen keeps the earlier message until its own step.
+ * Saved: "Saved on this device." with a tick, which fades in, stays about 2.5 seconds and fades out
+ * (and simply stays, with reduced motion).
  * flashKey: changes on every save, so the fade plays again each time.
  */
-export default function SaveStatus({ saveState, onRetry, refreshed = false, flashKey }) {
+export default function SaveStatus({ saveState, onRetry, flashKey }) {
   return (
-    <div className={`save-status${refreshed ? ' save-status--refreshed' : ''}`}>
+    <div className="save-status">
       <div role="status">
-        {saveState === SAVE_STATE.SAVED &&
-          (refreshed ? (
-            // A new key on each save replays the fade, even when the last message is still showing.
-            <span className="save-flash" key={flashKey}>
-              <TickIcon />
-              {PLAN_SAVED_MESSAGE}
-            </span>
-          ) : (
-            <Callout kind="info" size="small">
-              {SAVED_MESSAGE}
-            </Callout>
-          ))}
+        {saveState === SAVE_STATE.SAVED && (
+          // A new key on each save replays the fade, even when the last message is still showing.
+          <span className="save-flash" key={flashKey}>
+            <TickIcon />
+            {PLAN_SAVED_MESSAGE}
+          </span>
+        )}
       </div>
       <div role="alert">
         {saveState === SAVE_STATE.FAILED && (

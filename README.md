@@ -35,7 +35,7 @@ It should print `Tests 86 passed (86)`.
 Add these to the page address, or open **Demo controls** at the bottom of the plan screen:
 
 - `?state=loading`: the loading placeholder lasts about 4 seconds instead of about 1.5, long enough to screenshot.
-- `?save=error`: the first "Save draft" fails, showing the error message and a "Try again" button. Trying again works, and nothing typed is lost or changed.
+- `?save=error`: the first "Save" fails, showing the error message and a "Try again" button. Trying again works, and nothing typed is lost or changed.
 - `?state=loading&save=error`: both at once.
 
 **The loading delay is pretend.** The data is already in the data file, so nothing is fetched; the delay only exists to show the loading state.

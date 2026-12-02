@@ -7,8 +7,7 @@ import { PLAN_STATUS } from '../logic/capacity.js';
 // The code, data and tests keep the brief's terms: "unallocated" and "allocated".
 export const NOT_YET_ASSIGNED = 'Not yet assigned';
 
-// After "Save draft" on the summary screen. Both use banned words only to deny them, as the spec's own wording does.
-export const SAVED_MESSAGE = 'Draft saved on this device. Nothing has been approved or changed.';
+// After a failed save, on both screens.
 export const SAVE_FAILED_MESSAGE = "Your proposal couldn't be stored on this device. Your entries are still here.";
 
 // Visual refresh (plan screen). The summary screen moves to these in the next step.

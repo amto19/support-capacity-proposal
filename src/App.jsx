@@ -61,7 +61,7 @@ export default function App() {
   };
 
   // Saves whatever is typed, even an unfinished plan, so nothing is ever lost.
-  // Used by "Save draft" and "Try again" alike. A failure only reads the entries, never changes them.
+  // Used by "Save" (on both screens) and "Try again" alike. A failure only reads the entries, never changes them.
   const handleSave = () => {
     setSaveState(save({ entries, rationale }) ? SAVE_STATE.SAVED : SAVE_STATE.FAILED);
   };

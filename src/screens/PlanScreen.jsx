@@ -5,6 +5,7 @@ import ChangesTable from '../components/ChangesTable.jsx';
 import SourceTag from '../components/SourceTag.jsx';
 import Callout from '../components/Callout.jsx';
 import SaveStatus from './SaveStatus.jsx';
+import useSave from './useSave.js';
 import DemoControls from './DemoControls.jsx';
 import {
   evaluatePlan,
@@ -165,8 +166,8 @@ export default function PlanScreen({
   restored,
 }) {
   const [announcement, setAnnouncement] = useState('');
-  // Counts saves, only so the "Saved on this device." fade replays on every save.
-  const [saveCount, setSaveCount] = useState(0);
+  // Shared with the summary screen.
+  const { handleSave, flashKey } = useSave(onSave);
   const hasChanged = useRef(false);
 
   const released = releasedFromTriage(entries.triage);
@@ -193,11 +194,6 @@ export default function PlanScreen({
     }
     const firstProblem = FIELD_ORDER.find((field) => plan.errors?.[field]);
     if (firstProblem) document.getElementById(`field-${firstProblem}`).focus();
-  }
-
-  function handleSave() {
-    setSaveCount((count) => count + 1);
-    onSave();
   }
 
   useEffect(() => {
@@ -381,7 +377,7 @@ export default function PlanScreen({
         <button type="button" className="button button--secondary" onClick={handleSave}>
           Save
         </button>
-        <SaveStatus saveState={saveState} onRetry={onRetrySave} refreshed flashKey={saveCount} />
+        <SaveStatus saveState={saveState} onRetry={onRetrySave} flashKey={flashKey} />
       </div>
 
       <DemoControls />
