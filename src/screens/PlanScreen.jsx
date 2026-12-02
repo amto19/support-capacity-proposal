@@ -6,6 +6,7 @@ import SourceTag from '../components/SourceTag.jsx';
 import Callout from '../components/Callout.jsx';
 import SaveStatus from './SaveStatus.jsx';
 import useSave from './useSave.js';
+import SaveButton from './SaveButton.jsx';
 import DemoControls from './DemoControls.jsx';
 import {
   evaluatePlan,
@@ -163,7 +164,6 @@ export default function PlanScreen({
   onSave,
   saveState,
   onRetrySave,
-  restored,
 }) {
   const [announcement, setAnnouncement] = useState('');
   // Shared with the summary screen.
@@ -217,15 +217,6 @@ export default function PlanScreen({
         <ReleaseSentence released={released} assigned={hasExtraHours(entries)} />
         <p className="projection-note">{PROJECTION_NOTE}</p>
       </div>
-
-      {/* Explains why the numbers may not be the starting ones. Goes away after the first change. */}
-      {restored && (
-        <div className="restored-note">
-          <Callout kind="info" size="small">
-            Your proposal from this device is loaded.
-          </Callout>
-        </div>
-      )}
 
       <div className="plan-layout">
         {/* The left card's background and shadow, behind "Your plan" and the reason box, so the two
@@ -374,9 +365,7 @@ export default function PlanScreen({
         </button>
         {/* Says in words why the button above does nothing while the plan is over 160. */}
         {isOver && <p className="actions__hint">{REVIEW_DISABLED_HINT}</p>}
-        <button type="button" className="button button--secondary" onClick={handleSave}>
-          Save
-        </button>
+        <SaveButton onClick={handleSave} saveState={saveState} flashKey={flashKey} />
         <SaveStatus saveState={saveState} onRetry={onRetrySave} flashKey={flashKey} />
       </div>
 

@@ -4,7 +4,7 @@ import { SAVE_FAILED_MESSAGE, PLAN_SAVED_MESSAGE } from '../text/planText.js';
 export const SAVE_STATE = { NONE: 'none', SAVED: 'saved', FAILED: 'failed' };
 
 // A small tick beside "Saved on this device.". Decoration only: the words carry the meaning.
-function TickIcon() {
+export function TickIcon() {
   return (
     <svg className="save-flash__icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
       <path
@@ -32,7 +32,9 @@ export default function SaveStatus({ saveState, onRetry, flashKey }) {
   return (
     <div className="save-status">
       <div role="status">
-        {saveState === SAVE_STATE.SAVED && (
+        {/* Only after a save on this screen (flashKey counts them), so arriving on the other screen
+            with the plan already saved doesn't show the message again; its Save button says "Saved". */}
+        {saveState === SAVE_STATE.SAVED && flashKey > 0 && (
           // A new key on each save replays the fade, even when the last message is still showing.
           <span className="save-flash" key={flashKey}>
             <TickIcon />

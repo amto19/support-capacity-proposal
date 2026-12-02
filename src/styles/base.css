@@ -1106,6 +1106,28 @@ html {
   color: var(--color-accent);
 }
 
+/* Save button after a save: a pale green layer reading "Saved" (no tick) covers it and stays until the next change
+   (only the message beside it fades). It fades in over .2s, like the message. It sits inside the
+   button's border, so the border stays the button's own. */
+.save-button {
+  position: relative;
+  overflow: hidden;
+}
+
+.save-button__saved {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: inherit;
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+  pointer-events: none;
+  animation: fadein 0.2s ease;
+}
+
 @keyframes saveflash {
   0% {
     opacity: 0;
@@ -1119,11 +1141,6 @@ html {
   100% {
     opacity: 0;
   }
-}
-
-.restored-note {
-  margin: 0;
-  max-width: var(--reading-width);
 }
 
 /* Summary screen: the same page frame as the plan, so the left edges line up,

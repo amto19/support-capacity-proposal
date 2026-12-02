@@ -5,6 +5,7 @@ import { UNKNOWNS } from '../data/teamCapacity.js';
 import { proposalSentence, teamIntro, provenanceLine } from '../text/summaryText.js';
 import SaveStatus from './SaveStatus.jsx';
 import useSave from './useSave.js';
+import SaveButton from './SaveButton.jsx';
 
 /**
  * Screen 2: a read-only summary the team and the manager's manager can both read.
@@ -68,9 +69,7 @@ export default function SummaryScreen({ summary, rationale, onBack, onSave, save
       <p className="provenance">{provenanceLine()}</p>
 
       <div className="actions">
-        <button type="button" className="button button--primary" onClick={handleSave}>
-          Save
-        </button>
+        <SaveButton kind="primary" onClick={handleSave} saveState={saveState} flashKey={flashKey} />
         <button type="button" className="button button--secondary" onClick={onBack}>
           Back to edit
         </button>

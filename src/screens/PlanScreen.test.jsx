@@ -17,7 +17,6 @@ const render = (entries) =>
       onSave={() => {}}
       saveState={SAVE_STATE.NONE}
       onRetrySave={() => {}}
-      restored={false}
     />
   );
 
