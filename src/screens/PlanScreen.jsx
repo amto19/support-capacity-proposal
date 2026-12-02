@@ -5,9 +5,12 @@ import ChangesTable from '../components/ChangesTable.jsx';
 import SourceTag from '../components/SourceTag.jsx';
 import Callout from '../components/Callout.jsx';
 import SaveStatus from './SaveStatus.jsx';
+import useSave from './useSave.js';
+import SaveButton from './SaveButton.jsx';
 import DemoControls from './DemoControls.jsx';
 import {
   evaluatePlan,
+  readHours,
   releasedFromTriage,
   todaySegments,
   proposedSegments,
@@ -16,9 +19,18 @@ import {
   PLAN_STATUS,
   INPUT_ERROR,
 } from '../logic/capacity.js';
-import { HOURS_LIMITS, PROVENANCE, TEAM, UNKNOWNS } from '../data/teamCapacity.js';
+import { HOURS_LIMITS, PROVENANCE, TEAM } from '../data/teamCapacity.js';
 import { hours } from '../format.js';
-import { releaseSentence, conflictMessage, totalsAnnouncement, NOT_YET_ASSIGNED } from '../text/planText.js';
+import {
+  releaseSentence,
+  conflictMessage,
+  totalsAnnouncement,
+  NOT_YET_ASSIGNED,
+  STATUS_CHIP,
+  PROJECTION_NOTE,
+  PLAN_UNKNOWNS,
+  REVIEW_DISABLED_HINT,
+} from '../text/planText.js';
 
 // Wait for typing or dragging to settle before speaking, so screen-reader users
 // hear one update rather than one per keystroke or slider step.
@@ -42,8 +54,8 @@ const ERROR_TEXT = {
   [INPUT_ERROR.OUT_OF_RANGE]: `Enter a number from ${MIN} to ${MAX}.`,
 };
 
-const SKILLS_NOTE =
-  "Writing skills for this work haven't been assessed, so it isn't assumed to be staffed or feasible.";
+// Stays beside the knowledge base field, so the skills gap is visible where the hours are given.
+const SKILLS_NOTE = "Writing skills for this work haven't been assessed yet.";
 
 const { baseline, estimate } = PROVENANCE;
 const ESTIMATE_TAG_ID = 'source-estimate';
@@ -59,7 +71,8 @@ function goToEstimate(event) {
 const SOURCES = [
   {
     kind: 'baseline',
-    description: `${baseline.revision}, supplied by ${baseline.suppliedBy} on ${baseline.dateLabel}. ${baseline.description}`,
+    // The manager is the reader here, so no "supplied by the manager".
+    description: `${baseline.revision}, supplied on ${baseline.dateLabel}. ${baseline.description}`,
   },
   {
     kind: 'estimate',
@@ -72,33 +85,58 @@ const SOURCES = [
   { kind: 'measured', description: PROVENANCE.measured ?? 'None yet' },
 ];
 
-function ReleaseSentence({ released }) {
+const TABLE_HEADING = 'Weekly team hours, today and proposed';
+
+// Whether any usable extra hours are given (for the headline's second half). Display only.
+const hasExtraHours = (entries) =>
+  ['exceptions', 'knowledge'].some((field) => {
+    const check = readHours(entries[field]);
+    return check.ok && check.value > 0;
+  });
+
+function ReleaseSentence({ released, assigned }) {
   return (
-    <p className={`sentence${released === null ? ' sentence--placeholder' : ''}`}>{releaseSentence(released)}</p>
+    <p className={`sentence${released === null ? ' sentence--placeholder' : ''}`}>
+      {releaseSentence(released, assigned)}
+    </p>
   );
 }
 
-// Under the fields: the "Not yet assigned" (unallocated) line, or the conflict message in its place.
+// Under the fields: the "Not yet assigned" box, or the conflict message in its place.
 function PlanStatus({ plan }) {
   if (plan.status === PLAN_STATUS.READY) {
     return (
       <p className="unallocated">
-        {NOT_YET_ASSIGNED}: {hours(plan.unallocated)}
+        <span>{NOT_YET_ASSIGNED}</span>
+        <strong>{hours(plan.unallocated)}</strong>
       </p>
     );
   }
   if (plan.status === PLAN_STATUS.OVER_ALLOCATED) {
+    // Every released hour is assigned (and more), so none is left unassigned: the box shows 0.
+    const message = conflictMessage(plan.overBy);
     return (
-      <div className="plan-status">
-        {/* tabIndex -1: "Review summary" can move focus here, but it isn't an extra Tab stop. */}
-        <Callout kind="error" title={conflictMessage(plan.overBy).title} id="plan-conflict" tabIndex={-1}>
-          <p>{conflictMessage(plan.overBy).body}</p>
-        </Callout>
-      </div>
+      <>
+        <p className="unallocated">
+          <span>{NOT_YET_ASSIGNED}</span>
+          <strong>{hours(0)}</strong>
+        </p>
+        <div className="plan-status">
+          {/* "Review summary" points here with aria-describedby, so it says why it's unavailable. */}
+          <Callout kind="error" id="plan-conflict" tabIndex={-1}>
+            {message.title} {message.body}
+          </Callout>
+        </div>
+      </>
     );
   }
   // Invalid: each field shows its own message, so this line stays plain.
-  return <p className="unallocated">{NOT_YET_ASSIGNED}: can't be worked out until every field has whole hours</p>;
+  return (
+    <p className="unallocated">
+      <span>{NOT_YET_ASSIGNED}</span>
+      <span>can't be worked out until every field has whole hours</span>
+    </p>
+  );
 }
 
 // What the polite live region says once changes settle.
@@ -126,9 +164,10 @@ export default function PlanScreen({
   onSave,
   saveState,
   onRetrySave,
-  restored,
 }) {
   const [announcement, setAnnouncement] = useState('');
+  // Shared with the summary screen.
+  const { handleSave, flashKey } = useSave(onSave);
   const hasChanged = useRef(false);
 
   const released = releasedFromTriage(entries.triage);
@@ -136,26 +175,25 @@ export default function PlanScreen({
   // The dashed-outline key only explains something if a dashed piece is on screen
   // (added hours or unallocated hours both count).
   const hasProjected = proposed?.some((segment) => segment.projected) ?? false;
+  const isOver = plan.status === PLAN_STATUS.OVER_ALLOCATED;
 
   const update = (field) => (text) => {
     hasChanged.current = true;
     onEntryChange(field, text);
   };
 
-  // Never a disabled button: if the plan isn't ready, take the manager to what needs fixing.
+  // While the plan is over 160 the button is aria-disabled: it looks disabled and ignores clicks,
+  // but stays focusable and is described by the "N hours too many" message, so keyboard and
+  // screen-reader users can still find it and hear why. If an entry is invalid, take the manager
+  // to the first field that needs fixing.
   function handleReviewSummary() {
+    if (isOver) return;
     if (plan.status === PLAN_STATUS.READY) {
       onOpenSummary();
       return;
     }
-    if (plan.status === PLAN_STATUS.OVER_ALLOCATED) {
-      const message = document.getElementById('plan-conflict');
-      message.scrollIntoView({ block: 'center' });
-      message.focus({ preventScroll: true });
-      return;
-    }
-    const firstProblem = FIELD_ORDER.find((field) => plan.errors[field]);
-    document.getElementById(`field-${firstProblem}`).focus();
+    const firstProblem = FIELD_ORDER.find((field) => plan.errors?.[field]);
+    if (firstProblem) document.getElementById(`field-${firstProblem}`).focus();
   }
 
   useEffect(() => {
@@ -169,73 +207,86 @@ export default function PlanScreen({
     plan.status === PLAN_STATUS.INVALID && plan.errors[field] ? ERROR_TEXT[plan.errors[field]] : undefined;
 
   return (
-    <main className="page">
-      <h1>Support team capacity proposal</h1>
-      <p className="draft-label">Draft, not approved</p>
+    <main className="page page--plan">
+      <div className="page-head">
+        <h1>Support team capacity proposal</h1>
+        <p className="status-chip">{STATUS_CHIP}</p>
+      </div>
 
-      <ReleaseSentence released={released} />
-
-      {/* Explains why the numbers may not be the starting ones. Goes away after the first change. */}
-      {restored && (
-        <div className="restored-note">
-          <Callout kind="info" size="small">
-            Your saved draft from this device is loaded.
-          </Callout>
-        </div>
-      )}
+      <div className="lead">
+        <ReleaseSentence released={released} assigned={hasExtraHours(entries)} />
+        <p className="projection-note">{PROJECTION_NOTE}</p>
+      </div>
 
       <div className="plan-layout">
+        {/* The left card's background and shadow, behind "Your plan" and the reason box, so the two
+            read as one card at wide widths while staying separate in the page order. Decoration only. */}
+        <div className="plan-layout__card" aria-hidden="true" />
+
         <fieldset className="plan-layout__plan">
           {/* A heading inside the legend: the group keeps its name, and heading navigation finds it. */}
           <legend>
             <h2 className="legend-heading">Your plan</h2>
           </legend>
-          <HoursField
-            {...fieldProps}
-            id="field-triage"
-            label={FIELD_LABELS.triage}
-            value={entries.triage}
-            onChange={update('triage')}
-            error={errorFor('triage')}
-          />
-          <HoursField
-            {...fieldProps}
-            id="field-exceptions"
-            label={FIELD_LABELS.exceptions}
-            value={entries.exceptions}
-            onChange={update('exceptions')}
-            error={errorFor('exceptions')}
-          />
-          <HoursField
-            {...fieldProps}
-            id="field-knowledge"
-            label={FIELD_LABELS.knowledge}
-            value={entries.knowledge}
-            onChange={update('knowledge')}
-            error={errorFor('knowledge')}
-            note={SKILLS_NOTE}
-          />
+          <div className="plan-fields">
+            <HoursField
+              {...fieldProps}
+              id="field-triage"
+              label={FIELD_LABELS.triage}
+              value={entries.triage}
+              onChange={update('triage')}
+              error={errorFor('triage')}
+            />
+            <HoursField
+              {...fieldProps}
+              id="field-exceptions"
+              label={FIELD_LABELS.exceptions}
+              value={entries.exceptions}
+              onChange={update('exceptions')}
+              error={errorFor('exceptions')}
+            />
+            <HoursField
+              {...fieldProps}
+              id="field-knowledge"
+              label={FIELD_LABELS.knowledge}
+              value={entries.knowledge}
+              onChange={update('knowledge')}
+              error={errorFor('knowledge')}
+              note={SKILLS_NOTE}
+            />
+          </div>
           <PlanStatus plan={plan} />
         </fieldset>
 
         <section className="plan-layout__changes" aria-labelledby="changes-heading">
-          <h2 id="changes-heading">What changes</h2>
-          <p className="section-intro">Team hours per week, {TEAM.totalHours} in total.</p>
+          <div className="card">
+            <h2 id="changes-heading">What changes</h2>
+            <p className="section-intro">Distribution of the team's weekly hours, {TEAM.totalHours} in total</p>
 
-          {/* Both bars share one fixed scale, so Today always ends at the 160 line and nothing moves while dragging. */}
-          <CapacityBar title="Today" segments={todaySegments()} />
+            {/* Both bars share one fixed scale, so Today always ends at the 160 line and nothing moves while dragging. */}
+            <div className="bars">
+              <CapacityBar title="Today" segments={todaySegments()} />
 
-          {proposed ? (
-            <>
-              <CapacityBar
-                title="Proposed"
-                segments={proposed}
-                limit={{ teamTotal: TEAM.totalHours, share: teamTotalShare() }}
-                overflow={overflowMarks(plan)}
-              />
+              {proposed ? (
+                <CapacityBar
+                  title="Proposed"
+                  segments={proposed}
+                  limit={{ teamTotal: TEAM.totalHours, share: teamTotalShare() }}
+                  overflow={overflowMarks(plan)}
+                />
+              ) : (
+                <div className="bar">
+                  <h3 className="bar__title">Proposed</h3>
+                  <p className="not-ready">
+                    The proposed bar and table appear once every entry is whole hours from {HOURS_LIMITS.min} to{' '}
+                    {HOURS_LIMITS.max}.
+                  </p>
+                </div>
+              )}
+
               {hasProjected && (
                 <p className="bar-key">
-                  <span className="swatch" data-projected aria-hidden="true" />
+                  <span className="bar-key__swatch" aria-hidden="true" />
                   <span>
                     Dashed outline: projected hours
                     <a href={`#${ESTIMATE_TAG_ID}`} className="footnote-link" onClick={goToEstimate}>
@@ -245,46 +296,42 @@ export default function PlanScreen({
                   </span>
                 </p>
               )}
+            </div>
+          </div>
+
+          {proposed && (
+            <div className="card">
               {plan.status === PLAN_STATUS.READY ? (
-                <ChangesTable plan={plan} />
+                <ChangesTable plan={plan} showSources />
               ) : (
-                <p className="not-ready">
-                  The table appears once the proposed hours fit within the team's {TEAM.totalHours}.
-                </p>
+                <>
+                  <h3 className="table-heading">{TABLE_HEADING}</h3>
+                  <p className="not-ready">
+                    The table appears once the proposed hours fit within the team's {TEAM.totalHours}.
+                  </p>
+                </>
               )}
-            </>
-          ) : (
-            <div className="bar">
-              <h3 className="bar__title">Proposed</h3>
-              <p className="not-ready">
-                The proposed bar and table appear once every entry is whole hours from {HOURS_LIMITS.min} to{' '}
-                {HOURS_LIMITS.max}.
-              </p>
             </div>
           )}
         </section>
 
         {/* After "What changes" in the page, so at narrow widths the bars come straight after the fields.
-            At wide widths it's placed back under the fields, joined to the "Your plan" box. */}
+            At wide widths it's placed back under the fields, inside the same card as "Your plan". */}
         <div className="rationale plan-layout__reason">
           <label htmlFor="rationale" className="field-label">
-            Why do you suggest this?
+            Your case for this plan
           </label>
-          <p id="rationale-hint" className="field-hint">
-            Optional. In your own words, for your team and your manager.
-          </p>
           <textarea
             id="rationale"
             className="text-box"
             rows={4}
             value={rationale}
             onChange={(event) => onRationaleChange(event.target.value)}
-            aria-describedby="rationale-hint"
           />
         </div>
       </div>
 
-      <section className="page-section" aria-labelledby="sources-heading">
+      <section className="card" aria-labelledby="sources-heading">
         <h2 id="sources-heading">Where the numbers come from</h2>
         <ul className="source-list">
           {SOURCES.map((source) => (
@@ -295,24 +342,33 @@ export default function PlanScreen({
         </ul>
       </section>
 
-      <section className="page-section" aria-labelledby="unknowns-heading">
+      <section className="card" aria-labelledby="unknowns-heading">
         <h2 id="unknowns-heading">What we don't know yet</h2>
         <ul className="unknowns-list">
-          {UNKNOWNS.map((unknown) => (
+          {PLAN_UNKNOWNS.map((unknown) => (
             <li key={unknown.id}>{unknown.text}</li>
           ))}
         </ul>
       </section>
 
       <div className="actions">
-        <button type="button" id="review-summary-button" className="button button--primary" onClick={handleReviewSummary}>
+        {/* Save first and primary, in the same place on both screens. */}
+        <SaveButton onClick={handleSave} saveState={saveState} flashKey={flashKey} />
+        <button
+          type="button"
+          id="review-summary-button"
+          className="button button--secondary"
+          onClick={handleReviewSummary}
+          aria-disabled={isOver || undefined}
+          aria-describedby={isOver ? 'plan-conflict' : undefined}
+          title={isOver ? REVIEW_DISABLED_HINT : undefined}
+        >
           Review summary
         </button>
-        <button type="button" className="button button--secondary" onClick={onSave}>
-          Save draft
-        </button>
+        {/* Says in words why the button above does nothing while the plan is over 160. */}
+        {isOver && <p className="actions__hint">{REVIEW_DISABLED_HINT}</p>}
+        <SaveStatus saveState={saveState} onRetry={onRetrySave} flashKey={flashKey} />
       </div>
-      <SaveStatus saveState={saveState} onRetry={onRetrySave} />
 
       <DemoControls />
 

@@ -6,20 +6,24 @@ import { evaluatePlan } from '../logic/capacity.js';
 const BANNED = /\b(will|saved|savings|cuts?|headcount|efficiency|approved|confirmed|submit)\b/i;
 
 describe('the sentence at the top of the plan screen', () => {
+  // Visual refresh: new headline wording. The second half is left off when no extra hours are assigned.
   it('when hours are released', () => {
-    expect(releaseSentence(24)).toBe(
-      'Up to 24 hours a week could be released from triage. This is a projection, not a measured result.'
+    expect(releaseSentence(24, true)).toBe(
+      'With the below plan, up to 24 hours a week could be released from triage through AI assistance, freeing time for exceptions and the knowledge base.'
+    );
+    expect(releaseSentence(24, false)).toBe(
+      'With the below plan, up to 24 hours a week could be released from triage through AI assistance.'
     );
   });
 
   it('says "1 hour", not "1 hours"', () => {
-    expect(releaseSentence(1)).toBe(
-      'Up to 1 hour a week could be released from triage. This is a projection, not a measured result.'
+    expect(releaseSentence(1, true)).toBe(
+      'With the below plan, up to 1 hour a week could be released from triage through AI assistance, freeing time for exceptions and the knowledge base.'
     );
   });
 
   it('when nothing is released', () => {
-    expect(releaseSentence(0)).toBe('At this setting, no hours would be released from triage.');
+    expect(releaseSentence(0)).toBe('With the below plan, no hours would be released from triage.');
   });
 
   it("when the triage entry can't be used", () => {
@@ -28,9 +32,12 @@ describe('the sentence at the top of the plan screen', () => {
 
   it('never says "untested estimate" and never uses a banned word, for any amount released', () => {
     for (const released of [null, ...Array.from({ length: 73 }, (_, i) => i)]) {
-      const sentence = releaseSentence(released);
-      expect(sentence).not.toMatch(/untested estimate/i);
-      expect(sentence).not.toMatch(BANNED);
+      // Both versions of the headline: with and without extra hours assigned.
+      for (const assigned of [false, true]) {
+        const sentence = releaseSentence(released, assigned);
+        expect(sentence).not.toMatch(/untested estimate/i);
+        expect(sentence).not.toMatch(BANNED);
+      }
     }
   });
 });
@@ -44,8 +51,9 @@ describe('the plain-language name for unallocated hours', () => {
 
 describe('the conflict message', () => {
   it('says how many too many and what to lower, without "Your entries haven\'t been changed"', () => {
-    expect(conflictMessage(8)).toEqual({ title: '8 hours too many', body: 'Lower the extra hours by 8 in total.' });
-    expect(conflictMessage(1).title).toBe('1 hour too many');
+    // Visual refresh: shown as one line, "8 hours too many. Lower the extra hours above."
+    expect(conflictMessage(8)).toEqual({ title: '8 hours too many.', body: 'Lower the extra hours above.' });
+    expect(conflictMessage(1).title).toBe('1 hour too many.');
     expect(JSON.stringify(conflictMessage(8))).not.toMatch(/haven't been changed/i);
   });
 });

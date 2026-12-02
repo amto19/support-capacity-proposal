@@ -17,7 +17,6 @@ const render = (entries) =>
       onSave={() => {}}
       saveState={SAVE_STATE.NONE}
       onRetrySave={() => {}}
-      restored={false}
     />
   );
 
@@ -38,7 +37,11 @@ describe('the plan screen structure', () => {
     expect(render({ triage: '48', exceptions: '16', knowledge: '4' })).toContain('<legend><h2 class="legend-heading">Your plan</h2></legend>');
   });
 
-  it("the plan screen's table has no source tags (they're on the summary only)", () => {
-    expect(render({ triage: '48', exceptions: '16', knowledge: '4' })).not.toContain('source-tag--compact');
+  // Visual refresh: the design reference shows the Baseline and Estimate tags in the plan screen's table too.
+  it("the plan screen's table labels Today as Baseline and Proposed as Estimate, with no Measured tag", () => {
+    const html = render({ triage: '48', exceptions: '16', knowledge: '4' });
+    expect(html).toMatch(/Today<div class="source-tag source-tag--baseline source-tag--compact">/);
+    expect(html).toMatch(/Proposed<div class="source-tag source-tag--estimate source-tag--compact">/);
+    expect(html).not.toContain('source-tag--measured source-tag--compact');
   });
 });

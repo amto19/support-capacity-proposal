@@ -1,10 +1,12 @@
 import { signed } from '../format.js';
 import { NOT_YET_ASSIGNED } from '../text/planText.js';
 import SourceTag from './SourceTag.jsx';
+import { sortTasks } from './displayOrder.js';
 
 // Today, proposed and change for every task, plus unallocated and total.
 // Repeats the bars' numbers so nobody has to read them from the bars.
-// showSources: label the Today column as Baseline and the Proposed column as Estimate (summary only).
+// Rows follow the bars' order; each starts with the same colour chip as the legend (decoration only).
+// showSources: label the Today column as Baseline and the Proposed column as Estimate.
 export default function ChangesTable({ plan, showSources = false }) {
   return (
     <table className="changes-table">
@@ -24,16 +26,22 @@ export default function ChangesTable({ plan, showSources = false }) {
         </tr>
       </thead>
       <tbody>
-        {plan.tasks.map((task) => (
+        {sortTasks(plan.tasks).map((task) => (
           <tr key={task.id}>
-            <th scope="row">{task.name}</th>
+            <th scope="row">
+              <span className="swatch" data-task={task.id} aria-hidden="true" />
+              {task.name}
+            </th>
             <td>{task.today}</td>
             <td>{task.proposed}</td>
             <td>{signed(task.change)}</td>
           </tr>
         ))}
         <tr>
-          <th scope="row">{NOT_YET_ASSIGNED}</th>
+          <th scope="row">
+            <span className="swatch" data-projected aria-hidden="true" />
+            {NOT_YET_ASSIGNED}
+          </th>
           <td>{plan.unallocatedRow.today}</td>
           <td>{plan.unallocatedRow.proposed}</td>
           <td>{signed(plan.unallocatedRow.change)}</td>

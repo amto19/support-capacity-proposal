@@ -44,12 +44,3 @@ export const PROVENANCE = {
   // Deliberately empty: no measured outcomes exist.
   measured: null,
 };
-
-// What we don't know yet. Wording from SPEC.md section 4.
-export const UNKNOWNS = [
-  { id: 'noPilot', text: 'No pilot has tested the 72 to 48 estimate.' },
-  { id: 'baselineNotTracked', text: "The baseline is the manager's planning input, not tracked time." },
-  { id: 'writingSkills', text: "Writing skills for knowledge-base work haven't been assessed." },
-  { id: 'noCostData', text: 'There is no reliable cost data, so no cost figures are shown.' },
-  { id: 'noTimeSavedEvidence', text: 'There is no evidence of actual time saved.' },
-];

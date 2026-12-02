@@ -36,18 +36,16 @@ export default function App() {
   const [rationale, setRationale] = useState(savedDraft?.rationale ?? '');
   const [screen, setScreen] = useState('plan');
   const [saveState, setSaveState] = useState(SAVE_STATE.NONE);
-  const [restored, setRestored] = useState(Boolean(savedDraft));
   const firstRender = useRef(true);
 
   const plan = evaluatePlan(entries);
   // The only route to a summary: null unless the plan is ready.
   const summary = buildSummary(plan);
 
-  // Any change means what's on screen is no longer what was saved or restored.
+  // Any change means what's on screen is no longer what was saved.
   // A failed save stays on screen until a save succeeds: the work still isn't saved.
   const markChanged = () => {
     setSaveState((current) => (current === SAVE_STATE.SAVED ? SAVE_STATE.NONE : current));
-    setRestored(false);
   };
 
   const handleEntryChange = (field, text) => {
@@ -61,13 +59,14 @@ export default function App() {
   };
 
   // Saves whatever is typed, even an unfinished plan, so nothing is ever lost.
-  // Used by "Save draft" and "Try again" alike. A failure only reads the entries, never changes them.
+  // Used by "Save" (on both screens) and "Try again" alike. A failure only reads the entries, never changes them.
   const handleSave = () => {
     setSaveState(save({ entries, rationale }) ? SAVE_STATE.SAVED : SAVE_STATE.FAILED);
   };
 
+  // Moving between screens changes nothing, so a saved plan stays saved (the Save button on the
+  // other screen shows "Saved" too). Only an edit resets it.
   const showScreen = (next) => {
-    setSaveState((current) => (current === SAVE_STATE.SAVED ? SAVE_STATE.NONE : current));
     setScreen(next);
   };
 
@@ -114,7 +113,6 @@ export default function App() {
       onSave={handleSave}
       saveState={saveState}
       onRetrySave={handleSave}
-      restored={restored}
     />
   );
 }

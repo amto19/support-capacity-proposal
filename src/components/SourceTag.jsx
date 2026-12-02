@@ -22,7 +22,11 @@ export default function SourceTag({ kind, description, id, marker, compact = fal
     >
       <span className="source-tag__kind">
         {KIND_LABELS[kind]}
-        {marker && <span aria-hidden="true">{marker}</span>}
+        {marker && (
+          <span className="source-tag__marker" aria-hidden="true">
+            {marker}
+          </span>
+        )}
       </span>
       {description && <span className="source-tag__description">{description}</span>}
     </div>

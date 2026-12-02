@@ -1,6 +1,6 @@
 // Simulated states for reviewers, switched on by the page address:
 //   ?state=loading  the loading placeholder lasts about 4 seconds instead of 1.5
-//   ?save=error     the first "Save draft" fails, so the error and "Try again" can be seen
+//   ?save=error     the first "Save" fails, so the error and "Try again" can be seen
 // Both can be combined: ?state=loading&save=error
 
 export const LOADING_MS = { normal: 1500, slow: 4000 };

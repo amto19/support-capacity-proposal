@@ -8,7 +8,7 @@ const sentenceFor = (triage, exceptions, knowledge) =>
 describe('the proposal sentence', () => {
   it('the brief example: released, two destinations, some unallocated', () => {
     expect(sentenceFor('48', '16', '4')).toBe(
-      'As a projection, triage could take 48 hours a week instead of 72, releasing up to 24 hours. ' +
+      'As a projection, assuming AI assistance, triage could take 48 hours a week instead of 72, releasing up to 24 hours. ' +
         'Of those, 16 would go to resolving complex exceptions and 4 to maintaining the knowledge base, ' +
         'and 4 would not yet be assigned to any task.'
     );
@@ -31,8 +31,8 @@ describe('the proposal sentence', () => {
 
   it('released but nothing allocated', () => {
     expect(sentenceFor('48', '0', '0')).toBe(
-      'As a projection, triage could take 48 hours a week instead of 72, releasing up to 24 hours. ' +
-        'None of them is assigned yet.'
+      'As a projection, assuming AI assistance, triage could take 48 hours a week instead of 72, releasing up to 24 hours. ' +
+        'None of them has been assigned yet.'
     );
   });
 
@@ -47,7 +47,7 @@ describe('the proposal sentence', () => {
     expect(sentenceFor('1', '0', '0')).toContain('triage could take 1 hour a week');
     // One hour left over reads "and 1 would not yet be assigned".
     expect(sentenceFor('71', '0', '0')).toBe(
-      'As a projection, triage could take 71 hours a week instead of 72, releasing up to 1 hour. None of them is assigned yet.'
+      'As a projection, assuming AI assistance, triage could take 71 hours a week instead of 72, releasing up to 1 hour. None of them has been assigned yet.'
     );
     expect(sentenceFor('70', '1', '0')).toMatch(/and 1 would not yet be assigned to any task\.$/);
   });
@@ -82,7 +82,7 @@ describe('the proposal sentence', () => {
 describe('other summary lines', () => {
   it('the team intro comes from the data file', () => {
     expect(teamIntro()).toBe(
-      'Weekly hours for the whole team: 3 Support Specialists and 1 Team Lead, 160 hours in total.'
+      "Distribution of the team's weekly hours: 3 Support Specialists and 1 Team Lead, 160 hours in total."
     );
   });
 
