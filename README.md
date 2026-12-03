@@ -8,6 +8,15 @@ All data is fictional. Hours are weekly team totals, not hours per person.
 
 You need Node.js (the current LTS version; I built it with v26.13.1, which includes npm).
 
+Get the code (this needs Git) and go into its folder:
+
+```bash
+git clone https://github.com/amto19/support-capacity-proposal.git
+cd support-capacity-proposal
+```
+
+Run the remaining commands from inside that folder.
+
 Install the dependencies:
 
 ```bash
@@ -29,6 +38,8 @@ npm test
 ```
 
 It should print `Tests 89 passed (89)`.
+
+A hosted copy is also available at https://support-capacity-proposal.amelia-todd19.workers.dev.
 
 ## Simulated states
 
